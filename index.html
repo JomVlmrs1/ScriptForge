@@ -17,7 +17,7 @@
 <h2>1. Script settings</h2><p class="sub">Describe the event and what the script should do.</p>
 <div class="chips"><button class="chip" data-example="When a player joins the world, send them a welcome message.">Player join</button><button class="chip" data-example="When a player breaks a block, tell them they broke a block.">Break block</button><button class="chip" data-example="When a player uses a stick, give them 5 diamonds.">Use item</button><button class="chip" data-example="Every 10 seconds, send a message to all players.">Timer</button><button class="chip" data-example="When a player interacts with a block, send a message.">Block interact</button><button class="chip" data-example="When a player types !hello in chat, reply Hello there!">Chat command</button></div>
 <label for="idea">Your script description</label><textarea id="idea" placeholder="Example: When a player joins the world, welcome them with a message..."></textarea>
-<div class="row"><div><label for="api">Stable API version</label><select id="api"><option value="2.12.0">2.12.0 · Stable</option><option value="2.11.0">2.11.0 · Stable</option><option value="2.10.0">2.10.0 · Stable</option><option value="2.9.0">2.9.0 · Stable</option><option value="2.0.0">2.0.0 · Stable</option></select><div class="api-note">Preview API versions are intentionally excluded.</div></div><div><label for="filename">Output filename</label><input id="filename" value="main.js" maxlength="64" autocomplete="off"><div class="filename-hint">The .js extension is added automatically.</div></div></div>
+<div class="row"><div><label for="api">Stable API version</label><select id="api"><optgroup label="Current stable 2.x"><option value="2.12.0" selected>2.12.0 · Stable (current)</option><option value="2.11.0">2.11.0 · Stable</option><option value="2.10.0">2.10.0 · Stable</option><option value="2.9.0">2.9.0 · Stable</option><option value="2.8.0">2.8.0 · Stable</option><option value="2.7.0">2.7.0 · Stable</option><option value="2.6.0">2.6.0 · Stable</option><option value="2.5.0">2.5.0 · Stable</option><option value="2.4.0">2.4.0 · Stable</option><option value="2.3.0">2.3.0 · Stable</option><option value="2.2.0">2.2.0 · Stable</option><option value="2.1.0">2.1.0 · Stable</option><option value="2.0.0">2.0.0 · Stable</option></optgroup><optgroup label="Previous stable 1.x"><option value="1.19.0">1.19.0 · Stable (legacy)</option><option value="1.18.0">1.18.0 · Stable (legacy)</option><option value="1.17.0">1.17.0 · Stable (legacy)</option><option value="1.16.0">1.16.0 · Stable (legacy)</option><option value="1.15.0">1.15.0 · Stable (legacy)</option><option value="1.14.0">1.14.0 · Stable (legacy)</option><option value="1.13.0">1.13.0 · Stable (legacy)</option><option value="1.12.0">1.12.0 · Stable (legacy)</option><option value="1.11.0">1.11.0 · Stable (legacy)</option><option value="1.10.0">1.10.0 · Stable (legacy)</option><option value="1.9.0">1.9.0 · Stable (legacy)</option><option value="1.8.0">1.8.0 · Stable (legacy)</option><option value="1.7.0">1.7.0 · Stable (legacy)</option><option value="1.6.0">1.6.0 · Stable (legacy)</option><option value="1.5.0">1.5.0 · Stable (legacy)</option><option value="1.4.0">1.4.0 · Stable (legacy)</option><option value="1.3.0">1.3.0 · Stable (legacy)</option><option value="1.2.0">1.2.0 · Stable (legacy)</option><option value="1.1.0">1.1.0 · Stable (legacy)</option><option value="1.0.0">1.0.0 · Stable (legacy)</option></optgroup></select><div class="api-note">Includes every stable version listed by Microsoft Learn. Beta and preview versions are excluded.</div></div><div><label for="filename">Output filename</label><input id="filename" value="main.js" maxlength="64" autocomplete="off"><div class="filename-hint">The .js extension is added automatically.</div></div></div>
 <div class="actions"><button class="btn primary" id="generate">Generate JavaScript ↗</button><button class="btn" id="clear">Clear</button></div><div class="status" id="inputStatus" aria-live="polite"></div>
 </section>
 <section class="panel">
@@ -27,7 +27,7 @@
 </section>
 </div>
 <div class="notice"><strong>Compatibility note:</strong> ScriptForge generates documented starter patterns, not arbitrary fully compiled code. It does not execute Minecraft or validate a Behavior Pack. Review the generated code, keep the manifest dependency version aligned with the selected API, and test in a development world. If a request is not recognized, it will ask for a supported event instead of fabricating API calls.</div>
-<div class="footer">Documentation: <a href="https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/minecraft-server?view=minecraft-bedrock-stable" target="_blank" rel="noopener">Microsoft Learn — @minecraft/server (stable)</a>. Stable reference currently lists 2.12.0; preview versions are separate.</div>
+<div class="footer">Documentation: <a href="https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/minecraft-server?view=minecraft-bedrock-stable" target="_blank" rel="noopener">Microsoft Learn — @minecraft/server (stable)</a>. Stable reference currently lists 2.12.0; legacy 1.x versions remain selectable. Beta and preview releases are excluded.</div>
 </main>
 <script>
 const $=id=>document.getElementById(id);let generated='';let lastApi='2.12.0';
@@ -36,38 +36,67 @@ function cleanFilename(value){let name=(value||'main').trim().replace(/\\/g,'/')
 function makeCode(raw){
  const s=raw.toLowerCase();
  const quoted=raw.match(/["']([^"']{1,180})["']/);
- const message=quoted?quoted[1]:'Welcome to the world!';
+ const message=quoted?quoted[1]:"Welcome to the world!";
  const q=JSON.stringify(message);
- const head='import { world, system, ItemStack } from "@minecraft/server";\n\n';
- if(/player.*(join|spawn)|join.*(world|game|server)|when.*player.*join/.test(s))return head+'// Welcome a player on their first spawn.\nworld.afterEvents.playerSpawn.subscribe((event) => {\n  if (!event.initialSpawn) return;\n  event.player.sendMessage('+q+');\n});\n';
- if(/break.*block|block.*break/.test(s))return head+'// React after a player breaks a block.\nworld.afterEvents.playerBreakBlock.subscribe((event) => {\n  event.player.sendMessage("You broke a block!");\n});\n';
- if(/place.*block|block.*place/.test(s))return head+'// React after a player places a block.\nworld.afterEvents.playerPlaceBlock.subscribe((event) => {\n  event.player.sendMessage("Block placed!");\n});\n';
- if(/interact.*block|block.*interact|right.?click.*block/.test(s))return head+'// React when a player interacts with a block.\nworld.afterEvents.playerInteractWithBlock.subscribe((event) => {\n  event.player.sendMessage("You interacted with a block!");\n});\n';
+ const imports=(names)=>"import { "+names.join(", ")+" } from \"@minecraft/server\";\n\n";
+ const banner="// Generated by Bedrock ScriptForge\n// Module: @minecraft/server\n// API dependency: "+$("api").value+"\n// Review this script in a development world before release.\n\n";
+ if(/player.*(join|spawn)|join.*(world|game|server)|when.*player.*join/.test(s)){
+  return imports(["world"])+banner+"// Send a welcome message only on a player's initial spawn.\nworld.afterEvents.playerSpawn.subscribe((event) => {\n  if (!event.initialSpawn) return;\n\n  const player = event.player;\n  player.sendMessage("+q+");\n});\n";
+ }
+ if(/break.*block|block.*break/.test(s)){
+  return imports(["world"])+banner+"// Notify the player after a block is broken.\nworld.afterEvents.playerBreakBlock.subscribe((event) => {\n  const { player, brokenBlockPermutation } = event;\n  player.sendMessage(\"You broke: \" + brokenBlockPermutation.type.id);\n});\n";
+ }
+ if(/place.*block|block.*place/.test(s)){
+  return imports(["world"])+banner+"// Notify the player after placing a block.\nworld.afterEvents.playerPlaceBlock.subscribe((event) => {\n  const { player, block } = event;\n  player.sendMessage(\"Placed: \" + block.typeId);\n});\n";
+ }
+ if(/interact.*block|block.*interact|right.?click.*block/.test(s)){
+  return imports(["world"])+banner+"// Handle a player's interaction with a block.\nworld.afterEvents.playerInteractWithBlock.subscribe((event) => {\n  const { player, block } = event;\n  player.sendMessage(\"Interacted with: \" + block.typeId);\n});\n";
+ }
  if(/use.*(item|stick|sword)|item.*(use|interact)/.test(s)){
-  const item=s.includes('stick')?'minecraft:stick':s.includes('sword')?'minecraft:iron_sword':'minecraft:stick';
+  const item=s.includes("stick")?"minecraft:stick":s.includes("sword")?"minecraft:iron_sword":"minecraft:stick";
   const count=clamp(Number(raw.match(/\b(\d+)\b/)?.[1]||1),1,64);
-  const reward=s.includes('diamond')?'minecraft:diamond':s.includes('emerald')?'minecraft:emerald':'minecraft:apple';
-  return head+'// Give an item when the selected item is used.\nworld.afterEvents.itemUse.subscribe((event) => {\n  if (event.itemStack.typeId !== "'+item+'") return;\n\n  const inventory = event.source.getComponent("minecraft:inventory");\n  const container = inventory?.container;\n  if (!container) return;\n\n  const reward = new ItemStack("'+reward+'", '+count+');\n  const leftover = container.addItem(reward);\n  if (leftover) {\n    event.source.dimension.spawnItem(leftover, event.source.location);\n  }\n  event.source.sendMessage("Reward received!");\n});\n';
+  const reward=s.includes("diamond")?"minecraft:diamond":s.includes("emerald")?"minecraft:emerald":"minecraft:apple";
+  return imports(["world","ItemStack"])+banner+"// Award a configured item when the selected item is used.\nconst ACTIVATOR_ITEM = "+JSON.stringify(item)+";\nconst REWARD_ITEM = "+JSON.stringify(reward)+";\nconst REWARD_AMOUNT = "+count+";\n\nworld.afterEvents.itemUse.subscribe((event) => {\n  const player = event.source;\n  if (player.typeId !== \"minecraft:player\") return;\n  if (event.itemStack.typeId !== ACTIVATOR_ITEM) return;\n\n  const inventory = player.getComponent(\"minecraft:inventory\");\n  const container = inventory?.container;\n  if (!container) return;\n\n  const reward = new ItemStack(REWARD_ITEM, REWARD_AMOUNT);\n  const remainder = container.addItem(reward);\n  if (remainder) {\n    player.dimension.spawnItem(remainder, player.location);\n  }\n\n  player.sendMessage(\"Reward received: \" + REWARD_AMOUNT + \" \" + REWARD_ITEM.replace(\"minecraft:\", \"\") + \".\");\n});\n";
  }
  if(/every|each|repeat|repeating|timer|seconds?/.test(s)){
   const seconds=clamp(Number(raw.match(/(\d+)\s*seconds?/)?.[1]||10),1,3600);
-  return head+'// Run once every '+seconds+' seconds (20 ticks = 1 second).\nsystem.runInterval(() => {\n  for (const player of world.getAllPlayers()) {\n    player.sendMessage("Your timed message here.");\n  }\n}, '+(seconds*20)+');\n';
+  return imports(["world","system"])+banner+"// Execute a lightweight task at a fixed interval.\nconst INTERVAL_TICKS = "+(seconds*20)+"; // 20 ticks = 1 second\n\nsystem.runInterval(() => {\n  for (const player of world.getAllPlayers()) {\n    player.sendMessage(\"Scheduled ScriptForge message.\");\n  }\n}, INTERVAL_TICKS);\n";
  }
- if(/teleport|\btp\b/.test(s))return head+'// Teleport online players to the chosen location.\nconst destination = { x: 0, y: 80, z: 0 };\nconst dimension = world.getDimension("overworld");\n\nfor (const player of world.getAllPlayers()) {\n  player.teleport(destination, { dimension });\n}\n';
- if(/weather/.test(s)){const weather=/rain|thunder|storm/.test(s)?(/thunder|storm/.test(s)?'thunder':'rain'):'clear';return head+'// Set the overworld weather.\nworld.getDimension("overworld").runCommand("weather '+weather+'");\n';}
- if(/time.*(day|night)|set.*(day|night)|\bdaytime\b|\bnighttime\b/.test(s)){const time=/night/.test(s)?'night':'day';return head+'// Set the world time.\nworld.getDimension("overworld").runCommand("time set '+time+'");\n';}
- if(/scoreboard|objective/.test(s))return head+'// Create a scoreboard objective if it does not already exist.\ntry {\n  world.scoreboard.addObjective("scriptforge_score", "ScriptForge Score");\n} catch (error) {\n  // The objective may already exist.\n}\n';
- if(/chat|chat command|type.*!/.test(s)){const trigger=(raw.match(/!([a-z0-9_]{1,24})/i)?.[0]||'!hello');const reply=quoted?quoted[1]:'Hello there!';return head+'// Respond to a chat command.\nworld.afterEvents.chatSend.subscribe((event) => {\n  if (event.message.trim().toLowerCase() !== '+JSON.stringify(trigger.toLowerCase())+') return;\n  event.sender.sendMessage('+JSON.stringify(reply)+');\n});\n';}
- if(/entity.*(hurt|damage)|when.*(hurt|damaged)/.test(s))return head+'// React when an entity takes damage.\nworld.afterEvents.entityHurt.subscribe((event) => {\n  const entity = event.hurtEntity;\n  if (entity.typeId === "minecraft:player") {\n    entity.sendMessage("You took damage!");\n  }\n});\n';
- if(/entity.*spawn|spawn.*entity/.test(s))return head+'// React when an entity spawns in the world.\nworld.afterEvents.entitySpawn.subscribe((event) => {\n  const entity = event.entity;\n  console.warn("Entity spawned: " + entity.typeId);\n});\n';
- if(/script.?event|scriptevent/.test(s))return head+'// Listen for a custom /scriptevent command.\nsystem.afterEvents.scriptEventReceive.subscribe((event) => {\n  if (event.id !== "scriptforge:hello") return;\n  world.sendMessage("Script event received: " + event.message);\n});\n';
+ if(/teleport|\btp\b/.test(s)){
+  return imports(["world"])+banner+"// Teleport online players to the configured overworld location.\nconst DESTINATION = { x: 0, y: 80, z: 0 };\nconst overworld = world.getDimension(\"overworld\");\n\nfor (const player of world.getAllPlayers()) {\n  player.teleport(DESTINATION, { dimension: overworld });\n}\n";
+ }
+ if(/weather/.test(s)){
+  const weather=/thunder|storm/.test(s)?"thunder":/rain/.test(s)?"rain":"clear";
+  return imports(["world"])+banner+"// Set the overworld weather through the documented command interface.\nconst overworld = world.getDimension(\"overworld\");\noverworld.runCommand(\"weather "+weather+"\");\n";
+ }
+ if(/time.*(day|night)|set.*(day|night)|\bdaytime\b|\bnighttime\b/.test(s)){
+  const time=/night/.test(s)?"night":"day";
+  return imports(["world"])+banner+"// Set the world time through the documented command interface.\nconst overworld = world.getDimension(\"overworld\");\noverworld.runCommand(\"time set "+time+"\");\n";
+ }
+ if(/scoreboard|objective/.test(s)){
+  return imports(["world"])+banner+"// Create the objective only when it does not already exist.\nconst OBJECTIVE_ID = \"scriptforge_score\";\nconst existingObjective = world.scoreboard.getObjective(OBJECTIVE_ID);\n\nif (!existingObjective) {\n  world.scoreboard.addObjective(OBJECTIVE_ID, \"ScriptForge Score\");\n}\n";
+ }
+ if(/chat|chat command|type.*!/.test(s)){
+  const trigger=(raw.match(/!([a-z0-9_]{1,24})/i)?.[0]||"!hello").toLowerCase();
+  const reply=quoted?quoted[1]:"Hello there!";
+  return imports(["world"])+banner+"// Respond to a chat message that exactly matches the command.\nconst COMMAND = "+JSON.stringify(trigger)+";\nconst REPLY = "+JSON.stringify(reply)+";\n\nworld.afterEvents.chatSend.subscribe((event) => {\n  if (event.message.trim().toLowerCase() !== COMMAND) return;\n  event.sender.sendMessage(REPLY);\n});\n";
+ }
+ if(/entity.*(hurt|damage)|when.*(hurt|damaged)/.test(s)){
+  return imports(["world"])+banner+"// React when an entity takes damage.\nworld.afterEvents.entityHurt.subscribe((event) => {\n  const entity = event.hurtEntity;\n  if (entity.typeId !== \"minecraft:player\") return;\n\n  entity.sendMessage(\"You took damage!\");\n});\n";
+ }
+ if(/entity.*spawn|spawn.*entity/.test(s)){
+  return imports(["world"])+banner+"// Log the type of each newly spawned entity.\nworld.afterEvents.entitySpawn.subscribe((event) => {\n  console.warn(\"[ScriptForge] Entity spawned: \" + event.entity.typeId);\n});\n";
+ }
+ if(/script.?event|scriptevent/.test(s)){
+  return imports(["world","system"])+banner+"// Listen for /scriptevent scriptforge:hello <message>.\nsystem.afterEvents.scriptEventReceive.subscribe((event) => {\n  if (event.id !== \"scriptforge:hello\") return;\n\n  world.sendMessage(\"Script event received: \" + event.message);\n});\n";
+ }
  return null;
 }
 function generate(){
  const idea=$('idea').value.trim();if(!idea){$('inputStatus').textContent='Enter a description before generating.';return;}
  const code=makeCode(idea);if(!code){$('inputStatus').textContent='No matching documented starter pattern. Try player join, block break/place/interact, item use, timer, teleport, weather, time, scoreboard, chat, entity hurt/spawn, or script event.';return;}
  generated=code;lastApi=$('api').value;$('output').textContent=code;$('codeLabel').textContent=cleanFilename($('filename').value)+' · @minecraft/server '+lastApi;
- $('inputStatus').textContent='JavaScript generated. Review it before adding it to your Behavior Pack.';$('outputStatus').textContent='Ready to copy or download.';$('download').disabled=$('copy').disabled=$('manifest').disabled=false;
+ $('inputStatus').textContent=(lastApi.startsWith('1.')?'Legacy 1.x dependency selected. Check compatibility with that historical API. ':'')+'JavaScript generated. Review it before adding it to your Behavior Pack.';$('outputStatus').textContent='Ready to copy or download.';$('download').disabled=$('copy').disabled=$('manifest').disabled=false;
 }
 function save(name,data,type){const blob=new Blob([data],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('generate').onclick=generate;
