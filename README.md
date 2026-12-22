@@ -31,6 +31,18 @@ Health check: `/health`. Generation endpoint: `POST /api/generate`.
 
 The API includes origin validation, input validation, request-size limits, and a basic per-IP rate limit. This is a lightweight public endpoint, not an authentication system; monitor usage and adjust rate limits if needed.
 
+## Production deployment status
+
+The production Railway service is **scriptforge-ai-api** at:
+
+- API base URL: https://scriptforge-ai-api-production.up.railway.app
+- Health check: https://scriptforge-ai-api-production.up.railway.app/health
+- GitHub Pages site: https://jomvlmrs1.github.io/ScriptForge/
+
+The Railway production environment has the required `OPENAI_API_KEY` variable configured. Its value is intentionally not stored in this repository. The latest recorded Railway deployment completed successfully, and the latest GitHub Pages workflow completed successfully.
+
+To verify the API configuration at any time, open the health-check URL. A healthy configured response should contain `{"status":"ok","configured":true}`. This confirms that the server has an API key configured; it does not expose the key or guarantee that an individual generation request will succeed if the OpenAI account reaches a usage or quota limit.
+
 ## Compatibility
 AI-generated scripts target the selected stable `@minecraft/server` 2.x dependency. Generated code may still require adjustment for a particular Bedrock version or behavior-pack setup. Review API calls and test in a development world before publishing.
 
