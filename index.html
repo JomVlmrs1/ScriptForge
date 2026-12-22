@@ -55,7 +55,7 @@ function makeCode(raw){
   return imports(["world"])+banner+"// Notify the player after placing a block.\nworld.afterEvents.playerPlaceBlock.subscribe((event) => {\n  const { player, block } = event;\n  player.sendMessage(\"Placed: \" + block.typeId);\n});\n";
  }
  if(/interact.*block|block.*interact|right.?click.*block/.test(s)){
-  return imports(["world","system"])+banner+"// Handle a block interaction. Defer world changes from this before-event.\nworld.beforeEvents.playerInteractWithBlock.subscribe((event) => {\n  const player = event.player;\n  const block = event.block;\n\n  system.run(() => {\n    player.sendMessage(\\"Interacted with: \\" + block.typeId);\n  });\n});\n";
+  return imports(["world","system"])+banner+"// Handle a block interaction. Defer world changes from this before-event.\nworld.beforeEvents.playerInteractWithBlock.subscribe((event) => {\n  const player = event.player;\n  const block = event.block;\n\n  system.run(() => {\n    player.sendMessage(\"Interacted with: \" + block.typeId);\n  });\n});\n";
  }
  }
  if(/use.*(item|stick|sword)|item.*(use|interact)/.test(s)){
