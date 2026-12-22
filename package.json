@@ -1,1 +1,1 @@
-{"name":"bedrock-scriptforge-native","version":"2.0.0","private":true,"description":"Native rule-based Minecraft Bedrock Script API code generation engine","scripts":{"start":"node server.js","test":"node --test"},"engines":{"node":">=20"}}
+{"name":"bedrock-scriptforge-native-engine","version":"2.0.0","private":true,"description":"Native rule-based Minecraft Bedrock Script API generator","scripts":{"start":"node server.js","test":"node --test"},"engines":{"node":">=20"}}
