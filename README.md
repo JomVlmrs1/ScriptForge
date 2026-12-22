@@ -69,3 +69,13 @@ Deploy the repository root from branch `main` as the existing `scriptforge-ai-ap
 Select an `@minecraft/server` stable version compatible with your target Minecraft release. API availability may differ by game version and pack configuration. Generated code is not executed or validated in Minecraft; review and test it in a development world.
 
 Bedrock ScriptForge is not affiliated with, endorsed by, sponsored by, or connected to Microsoft or Mojang Studios. It is not an official Minecraft Bedrock Edition tool or Microsoft Script API service.
+
+
+## Microsoft Learn stable Script API compatibility
+
+ScriptForge uses the Microsoft Learn `@minecraft/server` stable reference as its API compatibility baseline:
+[Microsoft Learn — minecraft/server module](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/minecraft-server?view=minecraft-bedrock-stable).
+
+The linked reference currently lists `@minecraft/server` **2.12.0** as the latest stable module version (the page also lists a separate preview version). ScriptForge's compatibility policy is to target the selected stable 2.x version, avoid preview/beta-only APIs, and report unsupported prompt fragments rather than silently pretending they were implemented. The generator is not a TypeScript compiler and does not execute code in Minecraft; generated scripts must still be reviewed against the exact game release and tested in a development world.
+
+Generation responses expose `apiReference`, `compatibility`, and `generationMode` metadata so the UI and downstream clients can show the selected API target and its validation limits.
