@@ -1,54 +1,45 @@
 # Bedrock ScriptForge
 
-A mobile-friendly Minecraft Bedrock Script API code generator. GitHub Pages hosts the frontend, while a separate Railway service securely handles AI generation. Backend source code is maintained in this repository.
+A mobile-friendly Minecraft Bedrock Script API JavaScript generator. GitHub Pages hosts the frontend and Railway runs the pure-JavaScript ScriptForge Native Engine. The engine has no OpenAI or third-party LLM dependency and needs no provider API key.
 
-## Direct AI generation
-1. Open the GitHub Pages website.
-2. Enter a custom script description and select a stable `@minecraft/server` 2.x version.
-3. Press **Generate JavaScript with AI**.
-4. Generated JavaScript appears directly in the editable editor. Edit, copy, or download it as a `.js` file.
+## Generate a script
+1. Open https://jomvlmrs1.github.io/ScriptForge/
+2. Describe a supported behavior and select a stable Script API 2.x version.
+3. Select **Generate JavaScript**. The backend interprets the request with its own feature rules and emits editable JavaScript.
+4. Review, edit, and test the result in a development world before release.
 
-Normal generation does not require a GitHub issue form or GitHub sign-in.
+## Native engine and honest limitations
+- `engine.js`: domain-specific intent detection, parameter extraction, and JavaScript templates.
+- `server.js`: dependency-free Node.js HTTP API, CORS, request validation, and per-IP rate limiting.
+- `index.html`: GitHub Pages editor and download workflow.
+- `test/engine.test.js`: built-in Node.js tests.
+
+The native engine currently supports player join, block break/place, block interaction, item use and inventory rewards, repeating timers, player teleport, weather, world time, scoreboard objectives, entity damage, entity spawn, and script events. Unsupported requests return a clear explanation rather than pretending to understand them or generating arbitrary unverified code.
+
+This is a custom deterministic code-generation engine, not a newly trained neural network or general-purpose conversational model. It runs entirely from authored JavaScript rules and templates. Its feature coverage can be expanded in code over time.
 
 ## Architecture
-- `index.html`: static GitHub Pages frontend.
-- `server.js`: Node.js API deployed as a separate Railway service.
-- `package.json`: backend runtime metadata and start command.
-
-The frontend calls `/api/generate` on Railway. The backend calls the OpenAI API. The OpenAI key is never placed in frontend code, browser storage, or committed files.
+- GitHub Pages: static frontend.
+- Railway: Node.js backend running `npm start`.
+- No OpenAI API calls, provider SDKs, external model, API key, or paid inference provider are used.
 
 ## Railway configuration
-Deploy this repository as a separate Railway service named **scriptforge-ai-api**. It runs `npm start` from the repository root.
+Deploy this repository as the existing `scriptforge-ai-api` service from branch `main`, repository root.
+- `ALLOWED_ORIGINS=https://jomvlmrs1.github.io`
+- Railway provides `PORT` automatically.
+- No `OPENAI_API_KEY` or `OPENAI_MODEL` variables are required. You may remove the old OpenAI variables from Railway after the new deployment is verified.
 
-Set these Railway service variables:
-- `OPENAI_API_KEY`: your OpenAI API key (set privately in Railway; never commit it).
-- `ALLOWED_ORIGINS`: `https://jomvlmrs1.github.io`
-- Optional `OPENAI_MODEL`: defaults to `gpt-4o-mini`.
+Health check: `GET /health`.
+Generation: `POST /api/generate` with JSON `{"description":"...","apiVersion":"2.12.0"}`.
 
-The Railway service domain configured in the frontend is `https://scriptforge-ai-api-production.up.railway.app`. The GitHub Pages editor calls this API directly.
+Run tests locally with `npm test` (Node.js 20+).
 
-Health check: `/health`. Generation endpoint: `POST /api/generate`.
+## Production endpoints
+- Website: https://jomvlmrs1.github.io/ScriptForge/
+- API: https://scriptforge-ai-api-production.up.railway.app
+- Health: https://scriptforge-ai-api-production.up.railway.app/health
 
-The API includes normalized GitHub Pages origin validation (including pasted URLs with paths or trailing slashes), explicit CORS preflight handling, input validation, request-size limits, request timeouts, and a basic per-IP rate limit. The frontend now reports network/timeout failures separately from API error responses. This is a lightweight public endpoint, not an authentication system; monitor usage and adjust rate limits if needed.
+## Compatibility and disclaimer
+Generated scripts target the selected stable `@minecraft/server` 2.x dependency. API availability can vary with the Minecraft release and behavior-pack configuration; test scripts before publishing.
 
-If the browser reports **Cannot connect to the ScriptForge AI server**, open the health-check URL above. If it returns `status: ok`, the backend is reachable; if generation still fails, read the specific message shown in the editor. Confirm `ALLOWED_ORIGINS` includes `https://jomvlmrs1.github.io` (a full Pages URL is also normalized to its origin). Never put the OpenAI key in `index.html` or GitHub.
-
-## Production deployment status
-
-The production Railway service is **scriptforge-ai-api** at:
-
-- API base URL: https://scriptforge-ai-api-production.up.railway.app
-- Health check: https://scriptforge-ai-api-production.up.railway.app/health
-- GitHub Pages site: https://jomvlmrs1.github.io/ScriptForge/
-
-The Railway production environment has the required `OPENAI_API_KEY` variable configured. Its value is intentionally not stored in this repository. The latest recorded Railway deployment completed successfully, and the latest GitHub Pages workflow completed successfully.
-
-To verify the API configuration at any time, open the health-check URL. A healthy configured response should contain `{"status":"ok","configured":true}`. This confirms that the server has an API key configured; it does not expose the key or guarantee that an individual generation request will succeed if the OpenAI account reaches a usage or quota limit.
-
-## Compatibility
-AI-generated scripts target the selected stable `@minecraft/server` 2.x dependency. Generated code may still require adjustment for a particular Bedrock version or behavior-pack setup. Review API calls and test in a development world before publishing.
-
-Reference: https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/minecraft-server?view=minecraft-bedrock-stable
-
-## Disclaimer
-Bedrock ScriptForge is an independent, AI-assisted project. It is not affiliated with, endorsed by, sponsored by, or connected to Microsoft or Mojang Studios. It is not an official Minecraft Bedrock Edition tool or Microsoft Script API service. Generated scripts should be reviewed and tested before use.
+Bedrock ScriptForge is an independent AI-assisted project. It is not affiliated with, endorsed by, sponsored by, or connected to Microsoft or Mojang Studios. It is not an official Minecraft Bedrock Edition tool or Microsoft Script API service.
