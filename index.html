@@ -57,7 +57,6 @@ function makeCode(raw){
  if(/interact.*block|block.*interact|right.?click.*block/.test(s)){
   return imports(["world","system"])+banner+"// Handle a block interaction. Defer world changes from this before-event.\nworld.beforeEvents.playerInteractWithBlock.subscribe((event) => {\n  const player = event.player;\n  const block = event.block;\n\n  system.run(() => {\n    player.sendMessage(\"Interacted with: \" + block.typeId);\n  });\n});\n";
  }
- }
  if(/use.*(item|stick|sword)|item.*(use|interact)/.test(s)){
   const item=s.includes("stick")?"minecraft:stick":s.includes("sword")?"minecraft:iron_sword":"minecraft:stick";
   const count=clamp(Number(raw.match(/\b(\d+)\b/)?.[1]||1),1,64);
