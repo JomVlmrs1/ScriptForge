@@ -70,7 +70,10 @@ main{padding:42px 0 34px}.hero{display:flex;align-items:flex-end;justify-content
 <footer class="footer"><div class="shell footergrid"><p><strong>Independent community project.</strong> Bedrock ScriptForge is not affiliated with, endorsed by, sponsored by, or connected to Microsoft or Mojang Studios. It is not an official Minecraft Bedrock Edition tool or Microsoft Script API service. The current generator is rule-based code generation, not a trained AI model. All generated code should be reviewed and tested by the user.</p><div class="links"><a href="https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/minecraft-server?view=minecraft-bedrock-stable" target="_blank" rel="noopener">Script API docs ↗</a><a href="https://github.com/JomVlmrs1/ScriptForge" target="_blank" rel="noopener">GitHub ↗</a></div></div></footer>
 <script>
 "use strict";
-const API_BASE_URL = "https://scriptforge-ai-api-production.up.railway.app";
+const IS_HATCHABLE = location.hostname.endsWith(".hatchable.site");
+const API_BASE_URL = IS_HATCHABLE ? "" : "https://scriptforge-ai-api-production.up.railway.app";
+const API_HEALTH_PATH = IS_HATCHABLE ? "/api/health" : "/health";
+const API_GENERATE_PATH = IS_HATCHABLE ? "/api/generate-script" : "/api/generate";
 const $ = id => document.getElementById(id);
 let lastApiVersion = "2.12.0";
 let hasGenerated = false;\nlet lastFeatures = [];
@@ -91,7 +94,7 @@ function setFeatureList(features) {
     tag.textContent = String(feature).replace(/-/g, " "); root.append(tag);
   }
 }
-function showAnalysis(payload) {\n  const panel = $("analysisPanel");\n  const unsupported = Array.isArray(payload.unsupported) ? payload.unsupported : [];\n  panel.replaceChildren();\n  if (!unsupported.length) { panel.hidden = true; return; }\n  const heading = document.createElement("strong"); heading.textContent = "Some instructions were not generated"; panel.append(heading);\n  const list = document.createElement("ul"); list.style.margin = "7px 0 0"; list.style.paddingLeft = "19px";\n  unsupported.forEach(item => { const li = document.createElement("li"); li.textContent = String(item); list.append(li); });\n  panel.append(list); panel.hidden = false;\n}\nasync function fetchWithRetry(url, options, attempts = 3) {\n  let lastError;\n  for (let attempt = 0; attempt < attempts; attempt++) {\n    try {\n      const response = await fetch(url, options);\n      if (![502, 503, 504].includes(response.status) || attempt === attempts - 1) return response;\n      lastError = new Error("API temporarily unavailable (HTTP " + response.status + ").");\n    } catch (error) { lastError = error; if (attempt === attempts - 1) throw error; }\n    await new Promise(resolve => setTimeout(resolve, 650 * (attempt + 1)));\n  }\n  throw lastError || new Error("API request failed.");\n}\nasync function checkApiHealth() {\n  const indicator = $("apiIndicator");\n  try {\n    const response = await fetch(API_BASE_URL + "/health", { cache: "no-store", signal: AbortSignal.timeout(8000) });\n    const data = await response.json();\n    if (!response.ok || data.status !== "ok") throw new Error("API unavailable");\n    indicator.className = "statuslabel api-indicator online"; $("apiStatus").textContent = "API online";\n  } catch { indicator.className = "statuslabel api-indicator offline"; $("apiStatus").textContent = "API unavailable"; }\n}\nfunction setExportEnabled(enabled) {
+function showAnalysis(payload) {\n  const panel = $("analysisPanel");\n  const unsupported = Array.isArray(payload.unsupported) ? payload.unsupported : [];\n  panel.replaceChildren();\n  if (!unsupported.length) { panel.hidden = true; return; }\n  const heading = document.createElement("strong"); heading.textContent = "Some instructions were not generated"; panel.append(heading);\n  const list = document.createElement("ul"); list.style.margin = "7px 0 0"; list.style.paddingLeft = "19px";\n  unsupported.forEach(item => { const li = document.createElement("li"); li.textContent = String(item); list.append(li); });\n  panel.append(list); panel.hidden = false;\n}\nasync function fetchWithRetry(url, options, attempts = 3) {\n  let lastError;\n  for (let attempt = 0; attempt < attempts; attempt++) {\n    try {\n      const response = await fetch(url, options);\n      if (![502, 503, 504].includes(response.status) || attempt === attempts - 1) return response;\n      lastError = new Error("API temporarily unavailable (HTTP " + response.status + ").");\n    } catch (error) { lastError = error; if (attempt === attempts - 1) throw error; }\n    await new Promise(resolve => setTimeout(resolve, 650 * (attempt + 1)));\n  }\n  throw lastError || new Error("API request failed.");\n}\nasync function checkApiHealth() {\n  const indicator = $("apiIndicator");\n  try {\n    const response = await fetch(API_BASE_URL + API_HEALTH_PATH, { cache: "no-store", signal: AbortSignal.timeout(8000) });\n    const data = await response.json();\n    if (!response.ok || data.status !== "ok") throw new Error("API unavailable");\n    indicator.className = "statuslabel api-indicator online"; $("apiStatus").textContent = "API online";\n  } catch { indicator.className = "statuslabel api-indicator offline"; $("apiStatus").textContent = "API unavailable"; }\n}\nfunction setExportEnabled(enabled) {
   for (const id of ["copy", "download", "manifest", "selectall"]) $(id).disabled = !enabled;
 }
 async function generate() {
@@ -104,7 +107,7 @@ async function generate() {
   setMessage("inputStatus", "Analyzing your description and composing the script…");
   $("outputStatus").textContent = "Compiler running";
   try {
-    const response = await fetchWithRetry(API_BASE_URL + "/api/generate", {
+    const response = await fetchWithRetry(API_BASE_URL + API_GENERATE_PATH, {
       method: "POST", mode: "cors", cache: "no-store",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ description, apiVersion }),
