@@ -28,7 +28,7 @@ function generate(description, apiVersion) {
     notes
   });
 
-  if (/player.*(join|spawn)|join.*(world|game|server)|when.*player.*join/.test(s)) {
+  if (/player.*(join|spawn|enter|connect)|join.*(world|game|server)|when.*player.*(join|enter|connect)|on player join/.test(s)) {
     return result(["player-join"], imports(["world"]) +
       `// Welcome players on their initial spawn.
 world.afterEvents.playerSpawn.subscribe((event) => {
@@ -37,7 +37,7 @@ world.afterEvents.playerSpawn.subscribe((event) => {
 });
 `);
   }
-  if (/break.*block|block.*break/.test(s)) {
+  if (/break.*block|block.*break|block.*(destroy|mine)|mine.*block|when.*block.*broken/.test(s)) {
     return result(["block-break"], imports(["world"]) +
       `world.afterEvents.playerBreakBlock.subscribe((event) => {
   const { player, brokenBlockPermutation } = event;
@@ -45,7 +45,7 @@ world.afterEvents.playerSpawn.subscribe((event) => {
 });
 `);
   }
-  if (/place.*block|block.*place/.test(s)) {
+  if (/place.*block|block.*place|when.*block.*placed/.test(s)) {
     return result(["block-place"], imports(["world"]) +
       `world.afterEvents.playerPlaceBlock.subscribe((event) => {
   const { player, block } = event;
@@ -53,7 +53,7 @@ world.afterEvents.playerSpawn.subscribe((event) => {
 });
 `);
   }
-  if (/interact.*block|block.*interact|right.?click.*block/.test(s)) {
+  if (/interact.*block|block.*interact|right.?click.*block|use.*block/.test(s)) {
     return result(["block-interaction"], imports(["world", "system"]) +
       `world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
   const { player, block } = event;
@@ -61,7 +61,7 @@ world.afterEvents.playerSpawn.subscribe((event) => {
 });
 `);
   }
-  if (/use.*(item|stick|sword)|item.*(use|interact)/.test(s)) {
+  if (/use.*(item|stick|sword|tool)|item.*(use|interact)|when.*player.*uses/.test(s)) {
     const activator = /diamond sword/.test(s) ? "minecraft:diamond_sword" :
       /iron sword/.test(s) ? "minecraft:iron_sword" :
       /stick/.test(s) ? "minecraft:stick" : "minecraft:stick";
@@ -125,7 +125,7 @@ if (!world.scoreboard.getObjective(OBJECTIVE_ID)) {
 }
 `);
   }
-  if (/entity.*(hurt|damage)|when.*(hurt|damaged)|player.*(hurt|damage)/.test(s)) {
+  if (/entity.*(hurt|damage)|when.*(hurt|damaged)|player.*(hurt|damage)|take.*damage/.test(s)) {
     return result(["entity-hurt"], imports(["world"]) +
       `world.afterEvents.entityHurt.subscribe((event) => {
   const entity = event.hurtEntity;
@@ -133,7 +133,7 @@ if (!world.scoreboard.getObjective(OBJECTIVE_ID)) {
 });
 `);
   }
-  if (/entity.*(spawn)|spawn.*entity/.test(s)) {
+  if (/entity.*(spawn)|spawn.*entity|when.*entity.*appears/.test(s)) {
     return result(["entity-spawn"], imports(["world"]) +
       `world.afterEvents.entitySpawn.subscribe((event) => {
   console.warn("[ScriptForge] Entity spawned: " + event.entity.typeId);
@@ -149,7 +149,7 @@ if (!world.scoreboard.getObjective(OBJECTIVE_ID)) {
 `);
   }
   return {
-    error: "This request is not supported by the current ScriptForge Native Engine yet. Try a supported feature such as player join, block break/place, block interaction, item use/reward, repeating timer, teleport, weather, time, scoreboard objective, entity damage, entity spawn, or script event.",
+    error: "This request is outside the current ScriptForge built-in generator capabilities. Try a supported feature such as player join, block break/place, block interaction, item use/reward, repeating timer, teleport, weather, time, scoreboard objective, entity damage, entity spawn, or script event.",
     engine: "scriptforge-native",
     apiVersion,
     supported: ["player join", "block break/place", "block interaction", "item use and reward", "repeating timer", "player teleport", "weather", "world time", "scoreboard objective", "entity damage", "entity spawn", "script event"]
