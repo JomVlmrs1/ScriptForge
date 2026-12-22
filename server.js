@@ -87,7 +87,10 @@ const server = http.createServer(async (req, res) => {
       engineType: "deterministic-domain-specific-compiler",
       trainedLanguageModel: false,
       externalProvider: false,
-      description: "Prompt analysis, behavior classification, parameter extraction and compositional JavaScript generation using authored Script API rules.",
+      description: "Prompt analysis, behavior classification, parameter extraction and compositional JavaScript generation using authored rules aligned to the Microsoft Learn stable @minecraft/server reference.",
+      apiReference: "https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/minecraft-server?view=minecraft-bedrock-stable",
+      documentedLatestStable: "2.12.0",
+      compatibilityPolicy: "Stable APIs only; preview/beta APIs are excluded; generated code still requires in-game testing.",
       endpoint: "POST /api/generate",
       maxDescriptionCharacters: MAX_DESCRIPTION_CHARS,
       supportedFeatures: [
