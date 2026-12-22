@@ -29,7 +29,9 @@ The Railway service domain configured in the frontend is `https://scriptforge-ai
 
 Health check: `/health`. Generation endpoint: `POST /api/generate`.
 
-The API includes origin validation, input validation, request-size limits, and a basic per-IP rate limit. This is a lightweight public endpoint, not an authentication system; monitor usage and adjust rate limits if needed.
+The API includes normalized GitHub Pages origin validation (including pasted URLs with paths or trailing slashes), explicit CORS preflight handling, input validation, request-size limits, request timeouts, and a basic per-IP rate limit. The frontend now reports network/timeout failures separately from API error responses. This is a lightweight public endpoint, not an authentication system; monitor usage and adjust rate limits if needed.
+
+If the browser reports **Cannot connect to the ScriptForge AI server**, open the health-check URL above. If it returns `status: ok`, the backend is reachable; if generation still fails, read the specific message shown in the editor. Confirm `ALLOWED_ORIGINS` includes `https://jomvlmrs1.github.io` (a full Pages URL is also normalized to its origin). Never put the OpenAI key in `index.html` or GitHub.
 
 ## Production deployment status
 
