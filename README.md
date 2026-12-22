@@ -9,7 +9,7 @@ A mobile-friendly Minecraft Bedrock Script API code generator. The GitHub Pages 
 3. Submit the issue. The repository's `.github/workflows/scriptforge-ai.yml` workflow calls the AI provider and posts JavaScript as an issue comment.
 4. Copy the generated JavaScript from the comment into the website editor to edit or download it.
 
-Only repository owners, members, and collaborators can trigger generation. The website does not call Hatchable and does not contain an API key.
+Repository owners, members, collaborators, and recognized contributors can trigger generation. The website does not call Hatchable and does not contain an API key.
 
 ## Required repository setup
 
