@@ -26,7 +26,7 @@ http.createServer(async(req,res)=>{
     res.writeHead(204,{...(origin?{"Access-Control-Allow-Origin":origin}:{}),"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Access-Control-Max-Age":"86400","Vary":"Origin"});return res.end();
   }
   const path=new URL(req.url,"http://localhost").pathname;
-  if(req.method==="GET"&&path==="/health") return reply(res,200,{status:"ok",service:"bedrock-scriptforge-native-engine",engine:"scriptforge-native",externalProvider:false,supportedFeatures:["player join","block break/place","block interaction","item use/rewards","repeating timer","teleport","weather","time","scoreboard","entity damage/spawn","script events"]},origin);
+  if(req.method==="GET"&&(path==="/"||path==="/health")) return reply(res,200,{status:"ok",service:"bedrock-scriptforge-native-engine",engine:"scriptforge-native",externalProvider:false,description:"Built-in deterministic Script API code generator; not a trained language model.",endpoint:"POST /api/generate",supportedFeatures:["player join","block break/place","block interaction","item use/rewards","repeating timer","teleport","weather","time","scoreboard","entity damage/spawn","script events"]},origin);
   if(req.method!=="POST"||path!=="/api/generate")return reply(res,404,{error:"Route not found. Use GET /health or POST /api/generate."},origin);
   const ip=(req.headers["x-forwarded-for"]||req.socket.remoteAddress||"unknown").split(",")[0].trim(),now=Date.now(),previous=limits.get(ip);
   if(!previous||now-previous.time>60000)limits.set(ip,{time:now,count:1});else previous.count++;
@@ -40,5 +40,5 @@ http.createServer(async(req,res)=>{
     if(result.error)return reply(res,422,{error:result.error,engine:"scriptforge-native",supportedFeatures:result.supported||[]},origin);
     if(typeof result.code!=="string"||!result.code.trim()||result.code.length>50000)return reply(res,500,{error:"The native engine returned invalid or oversized code."},origin);
     return reply(res,200,{code:result.code,apiVersion:result.apiVersion||version,engine:"scriptforge-native",features:result.features||[],notes:result.notes||[]},origin);
-  }catch(error){return reply(res,400,{error:error.message||"Native generation failed."},origin);}
+  }catch(error){console.error("[ScriptForge] Generation failed:",error);return reply(res,500,{error:"The ScriptForge engine could not generate this request. Check the description and try a supported behavior.",details:process.env.NODE_ENV==="development"?error.message:undefined},origin);}
 }).listen(PORT,"0.0.0.0",()=>{console.log("ScriptForge Native Engine listening on "+PORT);console.log("External AI provider: disabled");console.log("CORS origins enabled: "+[...allowedOrigins].join(", "));});
