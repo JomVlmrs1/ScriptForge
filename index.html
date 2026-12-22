@@ -103,8 +103,21 @@ async function generate(){
  $('inputStatus').textContent='Sending your description securely to the AI service…';
  $('outputStatus').textContent='Generating JavaScript. This may take a little while.';
  try{
-  const response=await fetch(API_BASE_URL+'/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({description:idea,apiVersion:version})});
-  const payload=await response.json().catch(()=>({}));
+  let response;
+  try{
+   response=await fetch(API_BASE_URL+'/api/generate',{
+    method:'POST',mode:'cors',cache:'no-store',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({description:idea,apiVersion:version}),
+    signal:AbortSignal.timeout(100000)
+   });
+  }catch(networkError){
+   if(networkError.name==='TimeoutError')throw new Error('The AI service took too long to respond. Please retry with a shorter description.');
+   throw new Error('Cannot connect to the ScriptForge AI server. Check your internet connection, then open the API health check: '+API_BASE_URL+'/health');
+  }
+  const raw=await response.text();
+  let payload={};
+  try{payload=raw?JSON.parse(raw):{};}catch{throw new Error('The AI server returned an unreadable response (HTTP '+response.status+').');}
   if(!response.ok)throw new Error(payload.error||'The AI service returned HTTP '+response.status+'.');
   if(typeof payload.code!=='string'||!payload.code.trim())throw new Error('The AI service returned an empty script.');
   generated=payload.code.trim();lastApi=version;$('output').value=generated;
@@ -115,6 +128,7 @@ async function generate(){
  }catch(error){
   $('inputStatus').textContent=error.message||'Generation failed. Please try again.';
   $('outputStatus').textContent='No new script was generated. Your existing editor content was preserved.';
+  console.error('[ScriptForge] Generation request failed:',error);
  }finally{button.disabled=false;button.textContent='Generate JavaScript with AI';}
 }
 $('output').addEventListener('input',()=>{generated=$('output').value;$('download').disabled=$('copy').disabled=$('manifest').disabled=!generated.trim();$('outputStatus').textContent=generated.trim()?'Custom script ready to copy or download.':'Code editor is empty.';if(generated.trim())$('codeLabel').textContent=cleanFilename($('filename').value)+' · Custom JavaScript';});
