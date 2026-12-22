@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101914"><meta name="description" content="Generate Minecraft Bedrock JavaScript scripts using the official stable @minecraft/server Script API reference.">
+<title>Bedrock ScriptForge — Script Generator</title>
+<style>
+:root{color-scheme:dark;--bg:#0b120e;--panel:#142019;--panel2:#1a2a20;--line:#304638;--text:#edf7ef;--muted:#a1b6a6;--green:#82e49a;--lime:#c2f27b;--red:#ff9b8e}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 8% 0%,#1b3c27 0,transparent 40%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}button,textarea,input,select{font:inherit}header{position:sticky;top:0;z-index:4;background:#0b120eee;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}.nav{max-width:1240px;margin:auto;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:900;letter-spacing:.2px}.brand span{color:var(--green)}a{color:var(--green)}.pill{border:1px solid #42624b;color:var(--green);padding:4px 9px;border-radius:99px;font-size:11px;font-weight:850;white-space:nowrap}.wrap{max-width:1240px;margin:auto;padding:30px 20px 64px}.hero{margin-bottom:24px}.eyebrow{color:var(--lime);font-size:12px;font-weight:850;letter-spacing:1.4px;text-transform:uppercase}.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:8px 0}.hero p{max-width:780px;color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:17px}.panel{background:linear-gradient(155deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:17px;padding:19px;min-width:0}.panel h2{font-size:18px;margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 13px}label{display:block;font-weight:750;margin:13px 0 6px}textarea,input,select{width:100%;background:#0b1510;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px;outline:none}textarea:focus,input:focus,select:focus{border-color:var(--green)}textarea{min-height:175px;resize:vertical}.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:130px}.btn{border:1px solid var(--line);background:#22372a;color:var(--text);border-radius:10px;padding:10px 13px;font-weight:800;cursor:pointer}.btn.primary{background:var(--green);color:#102016;border-color:var(--green)}.btn:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.chip{background:#203629;border:1px solid var(--line);border-radius:999px;padding:6px 10px;color:#e1f2e4;font-size:12px;cursor:pointer}.codehead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.codehead small{color:var(--muted)}pre{margin:0;background:#08100b;border:1px solid #293d30;border-radius:12px;padding:15px;min-height:330px;max-height:600px;overflow:auto;white-space:pre;tab-size:2}code{font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;color:#d8f5dc}.status{font-size:13px;color:var(--muted);margin-top:9px;min-height:20px}.notice{margin-top:16px;border:1px solid #485c3e;background:#1b291b;border-radius:12px;padding:12px 14px;color:#d9ead8;font-size:13px}.footer{margin-top:22px;color:var(--muted);font-size:13px}.api-note{font-size:12px;color:var(--muted);margin-top:6px}.filename-hint{font-size:12px;color:var(--muted);margin-top:5px}@media(max-width:800px){.grid{grid-template-columns:1fr}.wrap{padding:23px 13px 48px}.panel{padding:15px}.nav{padding:11px 13px}pre{min-height:260px}.pill{font-size:10px}}
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="brand">◈ Bedrock <span>ScriptForge</span></div><span class="pill">OFFICIAL SCRIPT API · STABLE</span></div></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">Minecraft Bedrock · JavaScript</div><h1>Build your behavior scripts.</h1><p>Describe a gameplay behavior, generate editable JavaScript that imports from <code>@minecraft/server</code>, then download it as a correctly named <code>.js</code> file. API names and starter patterns are based on the Microsoft Learn stable reference.</p></section>
+<div class="grid">
+<section class="panel">
+<h2>1. Script settings</h2><p class="sub">Describe the event and what the script should do.</p>
+<div class="chips"><button class="chip" data-example="When a player joins the world, send them a welcome message.">Player join</button><button class="chip" data-example="When a player breaks a block, tell them they broke a block.">Break block</button><button class="chip" data-example="When a player uses a stick, give them 5 diamonds.">Use item</button><button class="chip" data-example="Every 10 seconds, send a message to all players.">Timer</button><button class="chip" data-example="When a player interacts with a block, send a message.">Block interact</button><button class="chip" data-example="When a player types !hello in chat, reply Hello there!">Chat command</button></div>
+<label for="idea">Your script description</label><textarea id="idea" placeholder="Example: When a player joins the world, welcome them with a message..."></textarea>
+<div class="row"><div><label for="api">Stable API version</label><select id="api"><option value="2.12.0">2.12.0 · Stable</option><option value="2.11.0">2.11.0 · Stable</option><option value="2.10.0">2.10.0 · Stable</option><option value="2.9.0">2.9.0 · Stable</option><option value="2.0.0">2.0.0 · Stable</option></select><div class="api-note">Preview API versions are intentionally excluded.</div></div><div><label for="filename">Output filename</label><input id="filename" value="main.js" maxlength="64" autocomplete="off"><div class="filename-hint">The .js extension is added automatically.</div></div></div>
+<div class="actions"><button class="btn primary" id="generate">Generate JavaScript ↗</button><button class="btn" id="clear">Clear</button></div><div class="status" id="inputStatus" aria-live="polite"></div>
+</section>
+<section class="panel">
+<div class="codehead"><div><h2>2. Generated script</h2><small id="codeLabel">No script generated yet</small></div><span class="pill">.JS FILE</span></div>
+<pre><code id="output">// Generated JavaScript will appear here.</code></pre>
+<div class="actions"><button class="btn primary" id="download" disabled>Download .js</button><button class="btn" id="copy" disabled>Copy code</button><button class="btn" id="manifest" disabled>Download manifest.json</button></div><div class="status" id="outputStatus" aria-live="polite"></div>
+</section>
+</div>
+<div class="notice"><strong>Compatibility note:</strong> ScriptForge generates documented starter patterns, not arbitrary fully compiled code. It does not execute Minecraft or validate a Behavior Pack. Review the generated code, keep the manifest dependency version aligned with the selected API, and test in a development world. If a request is not recognized, it will ask for a supported event instead of fabricating API calls.</div>
+<div class="footer">Documentation: <a href="https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/minecraft-server?view=minecraft-bedrock-stable" target="_blank" rel="noopener">Microsoft Learn — @minecraft/server (stable)</a>. Stable reference currently lists 2.12.0; preview versions are separate.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let generated='';let lastApi='2.12.0';
+const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+function cleanFilename(value){let name=(value||'main').trim().replace(/\\/g,'/').split('/').pop().replace(/[^a-zA-Z0-9._-]/g,'_').replace(/\.js$/i,'').replace(/\.+$/,'');return (name||'main')+'.js';}
+function makeCode(raw){
+ const s=raw.toLowerCase();
+ const quoted=raw.match(/["']([^"']{1,180})["']/);
+ const message=quoted?quoted[1]:'Welcome to the world!';
+ const q=JSON.stringify(message);
+ const head='import { world, system, ItemStack } from "@minecraft/server";\n\n';
+ if(/player.*(join|spawn)|join.*(world|game|server)|when.*player.*join/.test(s))return head+'// Welcome a player on their first spawn.\nworld.afterEvents.playerSpawn.subscribe((event) => {\n  if (!event.initialSpawn) return;\n  event.player.sendMessage('+q+');\n});\n';
+ if(/break.*block|block.*break/.test(s))return head+'// React after a player breaks a block.\nworld.afterEvents.playerBreakBlock.subscribe((event) => {\n  event.player.sendMessage("You broke a block!");\n});\n';
+ if(/place.*block|block.*place/.test(s))return head+'// React after a player places a block.\nworld.afterEvents.playerPlaceBlock.subscribe((event) => {\n  event.player.sendMessage("Block placed!");\n});\n';
+ if(/interact.*block|block.*interact|right.?click.*block/.test(s))return head+'// React when a player interacts with a block.\nworld.afterEvents.playerInteractWithBlock.subscribe((event) => {\n  event.player.sendMessage("You interacted with a block!");\n});\n';
+ if(/use.*(item|stick|sword)|item.*(use|interact)/.test(s)){
+  const item=s.includes('stick')?'minecraft:stick':s.includes('sword')?'minecraft:iron_sword':'minecraft:stick';
+  const count=clamp(Number(raw.match(/\b(\d+)\b/)?.[1]||1),1,64);
+  const reward=s.includes('diamond')?'minecraft:diamond':s.includes('emerald')?'minecraft:emerald':'minecraft:apple';
+  return head+'// Give an item when the selected item is used.\nworld.afterEvents.itemUse.subscribe((event) => {\n  if (event.itemStack.typeId !== "'+item+'") return;\n\n  const inventory = event.source.getComponent("minecraft:inventory");\n  const container = inventory?.container;\n  if (!container) return;\n\n  const reward = new ItemStack("'+reward+'", '+count+');\n  const leftover = container.addItem(reward);\n  if (leftover) {\n    event.source.dimension.spawnItem(leftover, event.source.location);\n  }\n  event.source.sendMessage("Reward received!");\n});\n';
+ }
+ if(/every|each|repeat|repeating|timer|seconds?/.test(s)){
+  const seconds=clamp(Number(raw.match(/(\d+)\s*seconds?/)?.[1]||10),1,3600);
+  return head+'// Run once every '+seconds+' seconds (20 ticks = 1 second).\nsystem.runInterval(() => {\n  for (const player of world.getAllPlayers()) {\n    player.sendMessage("Your timed message here.");\n  }\n}, '+(seconds*20)+');\n';
+ }
+ if(/teleport|\btp\b/.test(s))return head+'// Teleport online players to the chosen location.\nconst destination = { x: 0, y: 80, z: 0 };\nconst dimension = world.getDimension("overworld");\n\nfor (const player of world.getAllPlayers()) {\n  player.teleport(destination, { dimension });\n}\n';
+ if(/weather/.test(s)){const weather=/rain|thunder|storm/.test(s)?(/thunder|storm/.test(s)?'thunder':'rain'):'clear';return head+'// Set the overworld weather.\nworld.getDimension("overworld").runCommand("weather '+weather+'");\n';}
+ if(/time.*(day|night)|set.*(day|night)|\bdaytime\b|\bnighttime\b/.test(s)){const time=/night/.test(s)?'night':'day';return head+'// Set the world time.\nworld.getDimension("overworld").runCommand("time set '+time+'");\n';}
+ if(/scoreboard|objective/.test(s))return head+'// Create a scoreboard objective if it does not already exist.\ntry {\n  world.scoreboard.addObjective("scriptforge_score", "ScriptForge Score");\n} catch (error) {\n  // The objective may already exist.\n}\n';
+ if(/chat|chat command|type.*!/.test(s)){const trigger=(raw.match(/!([a-z0-9_]{1,24})/i)?.[0]||'!hello');const reply=quoted?quoted[1]:'Hello there!';return head+'// Respond to a chat command.\nworld.afterEvents.chatSend.subscribe((event) => {\n  if (event.message.trim().toLowerCase() !== '+JSON.stringify(trigger.toLowerCase())+') return;\n  event.sender.sendMessage('+JSON.stringify(reply)+');\n});\n';}
+ if(/entity.*(hurt|damage)|when.*(hurt|damaged)/.test(s))return head+'// React when an entity takes damage.\nworld.afterEvents.entityHurt.subscribe((event) => {\n  const entity = event.hurtEntity;\n  if (entity.typeId === "minecraft:player") {\n    entity.sendMessage("You took damage!");\n  }\n});\n';
+ if(/entity.*spawn|spawn.*entity/.test(s))return head+'// React when an entity spawns in the world.\nworld.afterEvents.entitySpawn.subscribe((event) => {\n  const entity = event.entity;\n  console.warn("Entity spawned: " + entity.typeId);\n});\n';
+ if(/script.?event|scriptevent/.test(s))return head+'// Listen for a custom /scriptevent command.\nsystem.afterEvents.scriptEventReceive.subscribe((event) => {\n  if (event.id !== "scriptforge:hello") return;\n  world.sendMessage("Script event received: " + event.message);\n});\n';
+ return null;
+}
+function generate(){
+ const idea=$('idea').value.trim();if(!idea){$('inputStatus').textContent='Enter a description before generating.';return;}
+ const code=makeCode(idea);if(!code){$('inputStatus').textContent='No matching documented starter pattern. Try player join, block break/place/interact, item use, timer, teleport, weather, time, scoreboard, chat, entity hurt/spawn, or script event.';return;}
+ generated=code;lastApi=$('api').value;$('output').textContent=code;$('codeLabel').textContent=cleanFilename($('filename').value)+' · @minecraft/server '+lastApi;
+ $('inputStatus').textContent='JavaScript generated. Review it before adding it to your Behavior Pack.';$('outputStatus').textContent='Ready to copy or download.';$('download').disabled=$('copy').disabled=$('manifest').disabled=false;
+}
+function save(name,data,type){const blob=new Blob([data],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$('generate').onclick=generate;
+$('clear').onclick=()=>{$('idea').value='';generated='';$('output').textContent='// Generated JavaScript will appear here.';$('inputStatus').textContent='';$('outputStatus').textContent='';$('codeLabel').textContent='No script generated yet';$('download').disabled=$('copy').disabled=$('manifest').disabled=true;};
+document.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>{$('idea').value=b.dataset.example;});
+$('filename').addEventListener('input',()=>{if(generated)$('codeLabel').textContent=cleanFilename($('filename').value)+' · @minecraft/server '+lastApi;});
+$('download').onclick=()=>{if(generated)save(cleanFilename($('filename').value),generated,'text/javascript');};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(generated);$('outputStatus').textContent='Code copied.';}catch(e){$('outputStatus').textContent='Clipboard unavailable. Select the code and copy it manually.';}};
+$('manifest').onclick=()=>{if(!generated)return;const m={format_version:2,header:{name:'ScriptForge Behavior Pack',description:'Generated with Bedrock ScriptForge',uuid:crypto.randomUUID(),version:[1,0,0],min_engine_version:[1,21,0]},modules:[{type:'data',uuid:crypto.randomUUID(),version:[1,0,0]},{type:'script',language:'javascript',entry:'scripts/'+cleanFilename($('filename').value),uuid:crypto.randomUUID(),version:[1,0,0],dependencies:[{module_name:'@minecraft/server',version:lastApi}]}]};save('manifest.json',JSON.stringify(m,null,2),'application/json');};
+</script>
+</body></html>
