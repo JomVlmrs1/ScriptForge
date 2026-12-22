@@ -34,12 +34,14 @@ main{padding:42px 0 34px}.hero{display:flex;align-items:flex-end;justify-content
 <div class="examples"><div class="examples-title">QUICK START · LOAD A STARTER PROMPT</div><div class="chips" id="examples">
 <button class="chip" type="button" data-prompt="When a player joins the world for the first time, welcome them with a message.">Player join</button>
 <button class="chip" type="button" data-prompt="When a player leaves the world, announce it to everyone.">Player leave</button>
-<button class="chip" type="button" data-prompt="When a player dies, announce their death.">Player death</button>\n<button class="chip" type="button" data-prompt="When a player respawns, welcome them back.">Respawn</button>
+<button class="chip" type="button" data-prompt="When a player dies, announce their death.">Player death</button>
+<button class="chip" type="button" data-prompt="When a player respawns, welcome them back.">Respawn</button>
 <button class="chip" type="button" data-prompt="When a player breaks a block, tell them its block type.">Block break</button>
 <button class="chip" type="button" data-prompt="When a player places a block, tell them its block type.">Block place</button>
 <button class="chip" type="button" data-prompt="When a player sends a chat message, broadcast the sender and message.">Chat event</button>
 <button class="chip" type="button" data-prompt="When a player uses a stick, give them 5 diamonds.">Item reward</button>
-<button class="chip" type="button" data-prompt="Every 15 seconds, send a message to all players.">Repeating timer</button>\n<button class="chip" type="button" data-prompt="Give all players speed for 30 seconds.">Status effect</button>
+<button class="chip" type="button" data-prompt="Every 15 seconds, send a message to all players.">Repeating timer</button>
+<button class="chip" type="button" data-prompt="Give all players speed for 30 seconds.">Status effect</button>
 <button class="chip" type="button" data-prompt="Teleport all players to coordinates 0, 80, 0.">Teleport</button>
 <button class="chip" type="button" data-prompt="Set the overworld weather to clear.">Weather</button>
 <button class="chip" type="button" data-prompt="Set the world time to night.">World time</button>
@@ -60,8 +62,9 @@ main{padding:42px 0 34px}.hero{display:flex;align-items:flex-end;justify-content
 <div class="cardbody">
 <div class="editorbar"><div class="fileinfo"><div class="fileicon">JS</div><div><div class="filename" id="filetitle">main.js</div><div class="filemeta" id="filemeta">Waiting for a prompt</div></div></div><div class="editor-actions"><button class="btn" id="copy" disabled>Copy code</button><button class="btn primary" id="download" disabled>Download .js</button></div></div>
 <div class="codewrap"><div class="code-toolbar"><span>● &nbsp; JavaScript · editable</span><div class="lights"><i></i><i></i><i></i></div></div><textarea id="output" class="codearea" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Generated JavaScript source" placeholder="// Your generated source code will appear here.&#10;// It will remain editable after generation."></textarea></div>
-<div class="resultmeta"><div class="featurelist" id="features"><span class="emptyhint">No generated behaviors yet</span></div><span class="hint" id="outputStatus" aria-live="polite">No output</span></div>\n<div class="analysispanel" id="analysisPanel" hidden aria-live="polite"></div>
-<div class="actions"><button class="btn" id="manifest" disabled>Download manifest.json</button><button class="btn" id="selectall" disabled>Select all code</button></div>
+<div class="resultmeta"><div class="featurelist" id="features"><span class="emptyhint">No generated behaviors yet</span></div><span class="hint" id="outputStatus" aria-live="polite">No output</span></div>
+<div class="analysispanel" id="analysisPanel" hidden aria-live="polite"></div>
+<div class="actions"><button class="btn" id="manifest" disabled>Download manifest.json</button><button class="btn primary" id="mcpack" disabled>Download .mcpack</button><button class="btn" id="selectall" disabled>Select all code</button></div>
 </div>
 </section>
 </div>
@@ -76,7 +79,8 @@ const API_HEALTH_PATH = IS_HATCHABLE ? "/api/health" : "/health";
 const API_GENERATE_PATH = IS_HATCHABLE ? "/api/generate-script" : "/api/generate";
 const $ = id => document.getElementById(id);
 let lastApiVersion = "2.12.0";
-let hasGenerated = false;\nlet lastFeatures = [];
+let hasGenerated = false;
+let lastFeatures = [];
 const setMessage = (id, message, kind = "") => { const el = $(id); el.textContent = message; el.className = "message" + (kind ? " " + kind : ""); };
 function safeFilename(value) {
   const base = String(value || "main").trim().replace(/\\/g, "/").split("/").pop()
@@ -94,8 +98,39 @@ function setFeatureList(features) {
     tag.textContent = String(feature).replace(/-/g, " "); root.append(tag);
   }
 }
-function showAnalysis(payload) {\n  const panel = $("analysisPanel");\n  const unsupported = Array.isArray(payload.unsupported) ? payload.unsupported : [];\n  panel.replaceChildren();\n  if (!unsupported.length) { panel.hidden = true; return; }\n  const heading = document.createElement("strong"); heading.textContent = "Some instructions were not generated"; panel.append(heading);\n  const list = document.createElement("ul"); list.style.margin = "7px 0 0"; list.style.paddingLeft = "19px";\n  unsupported.forEach(item => { const li = document.createElement("li"); li.textContent = String(item); list.append(li); });\n  panel.append(list); panel.hidden = false;\n}\nasync function fetchWithRetry(url, options, attempts = 3) {\n  let lastError;\n  for (let attempt = 0; attempt < attempts; attempt++) {\n    try {\n      const response = await fetch(url, options);\n      if (![502, 503, 504].includes(response.status) || attempt === attempts - 1) return response;\n      lastError = new Error("API temporarily unavailable (HTTP " + response.status + ").");\n    } catch (error) { lastError = error; if (attempt === attempts - 1) throw error; }\n    await new Promise(resolve => setTimeout(resolve, 650 * (attempt + 1)));\n  }\n  throw lastError || new Error("API request failed.");\n}\nasync function checkApiHealth() {\n  const indicator = $("apiIndicator");\n  try {\n    const response = await fetch(API_BASE_URL + API_HEALTH_PATH, { cache: "no-store", signal: AbortSignal.timeout(8000) });\n    const data = await response.json();\n    if (!response.ok || data.status !== "ok") throw new Error("API unavailable");\n    indicator.className = "statuslabel api-indicator online"; $("apiStatus").textContent = "API online";\n  } catch { indicator.className = "statuslabel api-indicator offline"; $("apiStatus").textContent = "API unavailable"; }\n}\nfunction setExportEnabled(enabled) {
-  for (const id of ["copy", "download", "manifest", "selectall"]) $(id).disabled = !enabled;
+function showAnalysis(payload) {
+  const panel = $("analysisPanel");
+  const unsupported = Array.isArray(payload.unsupported) ? payload.unsupported : [];
+  panel.replaceChildren();
+  if (!unsupported.length) { panel.hidden = true; return; }
+  const heading = document.createElement("strong"); heading.textContent = "Some instructions were not generated"; panel.append(heading);
+  const list = document.createElement("ul"); list.style.margin = "7px 0 0"; list.style.paddingLeft = "19px";
+  unsupported.forEach(item => { const li = document.createElement("li"); li.textContent = String(item); list.append(li); });
+  panel.append(list); panel.hidden = false;
+}
+async function fetchWithRetry(url, options, attempts = 3) {
+  let lastError;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      const response = await fetch(url, options);
+      if (![502, 503, 504].includes(response.status) || attempt === attempts - 1) return response;
+      lastError = new Error("API temporarily unavailable (HTTP " + response.status + ").");
+    } catch (error) { lastError = error; if (attempt === attempts - 1) throw error; }
+    await new Promise(resolve => setTimeout(resolve, 650 * (attempt + 1)));
+  }
+  throw lastError || new Error("API request failed.");
+}
+async function checkApiHealth() {
+  const indicator = $("apiIndicator");
+  try {
+    const response = await fetch(API_BASE_URL + API_HEALTH_PATH, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+    const data = await response.json();
+    if (!response.ok || data.status !== "ok") throw new Error("API unavailable");
+    indicator.className = "statuslabel api-indicator online"; $("apiStatus").textContent = "API online";
+  } catch { indicator.className = "statuslabel api-indicator offline"; $("apiStatus").textContent = "API unavailable"; }
+}
+function setExportEnabled(enabled) {
+  for (const id of ["copy", "download", "manifest", "mcpack", "selectall"]) $(id).disabled = !enabled;
 }
 async function generate() {
   const description = $("idea").value.trim();
@@ -141,7 +176,9 @@ function downloadFile(name, content, mime) {
   const link = document.createElement("a"); link.href = url; link.download = name; link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-$("generate").addEventListener("click", generate);\ncheckApiHealth();\nwindow.setInterval(checkApiHealth, 60000);
+$("generate").addEventListener("click", generate);
+checkApiHealth();
+window.setInterval(checkApiHealth, 60000);
 $("idea").addEventListener("input", () => { $("charcount").textContent = $("idea").value.length.toLocaleString() + " / 20,000"; });
 $("examples").addEventListener("click", event => {
   const button = event.target.closest("button[data-prompt]");
@@ -171,9 +208,8 @@ $("download").addEventListener("click", () => {
   if (currentCode().trim()) downloadFile(safeFilename($("filename").value), currentCode(), "text/javascript");
 });
 $("selectall").addEventListener("click", () => { $("output").focus(); $("output").select(); });
-$("manifest").addEventListener("click", () => {
-  if (!currentCode().trim()) return;
-  const pack = {
+function buildManifest() {
+  return {
     format_version: 2,
     header: { name: "ScriptForge Behavior Pack", description: "Generated with Bedrock ScriptForge", uuid: crypto.randomUUID(), version: [1, 0, 0], min_engine_version: [1, 21, 0] },
     modules: [
@@ -181,7 +217,58 @@ $("manifest").addEventListener("click", () => {
       { type: "script", language: "javascript", entry: "scripts/" + safeFilename($("filename").value), uuid: crypto.randomUUID(), version: [1, 0, 0], dependencies: [{ module_name: "@minecraft/server", version: lastApiVersion }] }
     ]
   };
-  downloadFile("manifest.json", JSON.stringify(pack, null, 2), "application/json");
+}
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+function createZip(files) {
+  const encoder = new TextEncoder();
+  const localParts = [], centralParts = [];
+  let offset = 0;
+  const stamp = new Date();
+  const dosTime = (stamp.getHours() << 11) | (stamp.getMinutes() << 5) | Math.floor(stamp.getSeconds() / 2);
+  const dosDate = ((stamp.getFullYear() - 1980) << 9) | ((stamp.getMonth() + 1) << 5) | stamp.getDate();
+  for (const file of files) {
+    const name = encoder.encode(file.name), data = encoder.encode(file.content), crc = crc32(data);
+    const local = new Uint8Array(30 + name.length), lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true); lv.setUint16(10, dosTime, true); lv.setUint16(12, dosDate, true);
+    lv.setUint32(14, crc, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true);
+    lv.setUint16(26, name.length, true); lv.setUint16(28, 0, true); local.set(name, 30);
+    localParts.push(local, data);
+    const central = new Uint8Array(46 + name.length), cv = new DataView(central.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true); cv.setUint16(10, 0, true); cv.setUint16(12, dosTime, true); cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+    cv.setUint16(28, name.length, true); cv.setUint16(30, 0, true); cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true); cv.setUint16(36, 0, true); cv.setUint32(38, 0, true); cv.setUint32(42, offset, true);
+    central.set(name, 46); centralParts.push(central);
+    offset += local.length + data.length;
+  }
+  const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
+  const end = new Uint8Array(22), ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+  ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true);
+  return new Blob([...localParts, ...centralParts, end], { type: "application/zip" });
+}
+$("manifest").addEventListener("click", () => {
+  if (!currentCode().trim()) return;
+  downloadFile("manifest.json", JSON.stringify(buildManifest(), null, 2), "application/json");
+});
+$("mcpack").addEventListener("click", () => {
+  if (!currentCode().trim()) return;
+  const pack = createZip([
+    { name: "manifest.json", content: JSON.stringify(buildManifest(), null, 2) },
+    { name: "scripts/" + safeFilename($("filename").value), content: currentCode() }
+  ]);
+  const url = URL.createObjectURL(pack);
+  const link = document.createElement("a"); link.href = url; link.download = "ScriptForge-Behavior-Pack.mcpack"; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
 });
 </script>
 </body>
