@@ -50,3 +50,26 @@ test("does not interpolate user-provided strings as executable source", () => {
 test("rejects an empty description", () => {
   assert.ok(generate("", "2.12.0").error);
 });
+
+test("generates a respawn handler separately from first join", () => {
+  const result = generate("When a player respawns, welcome them back.", "2.12.0");
+  assert.match(result.code, /if \(event.initialSpawn\) return/);
+  assert.ok(result.features.includes("player-respawn"));
+});
+test("generates a supported player status effect", () => {
+  const result = generate("Give all players speed for 30 seconds.", "2.12.0");
+  assert.match(result.code, /addEffect\("speed", 600/);
+  assert.ok(result.features.includes("player-effect"));
+});
+test("reports unsupported parts without hiding supported output", () => {
+  const result = generate("When a player joins, welcome them. Build a custom dragon boss with advanced AI.", "2.12.0");
+  assert.match(result.code, /playerSpawn/);
+  assert.equal(result.unsupported.length, 1);
+  assert.ok(result.notes.length);
+});
+test("splits multiple instructions without splitting punctuation inside quoted text", () => {
+  const { splitInstructions } = require("../engine");
+  const parts = splitInstructions('When a player joins, say "Hello. Welcome!". Every 15 seconds send a message.');
+  assert.equal(parts.length, 2);
+  assert.match(parts[0], /Hello\. Welcome!/);
+});
