@@ -22,7 +22,8 @@ Supported behavior patterns currently include:
 - Player respawn, leave, and death
 - Chat messages
 - Block break, place, and interaction
-- Item use with inventory rewards\n- Selected player status effects
+- Item use with inventory rewards
+- Selected player status effects
 - Repeating timers
 - Player teleportation
 - Weather and world time
@@ -35,7 +36,10 @@ Unsupported requests return an explicit message. The compiler does not pretend t
 
 **Honest AI disclosure:** This is a custom deterministic code-generation compiler, not a trained large language model or a neural network trained from scratch. It analyzes known Minecraft behavior patterns and composes authored JavaScript templates. A genuinely general-purpose self-hosted language model would require model weights, substantial compute/memory, training or fine-tuning data, and a model-serving runtime; none is currently deployed by this project.
 
-## Hatchable edition\nThe Hatchable project (`bedrock-scriptforge`) uses the same editor interface. Its API attempts the configured hosted language model first; if the provider is unavailable, it falls back to the built-in deterministic compiler for recognized behaviors. The model-backed path is not a model trained by this project. Hatchable's current project visibility is personal/private; change visibility in Hatchable Settings if it should be accessible to anonymous visitors.\n\n## Run and test
+## Hatchable edition
+The Hatchable project (`bedrock-scriptforge`) uses the same editor interface. Its API attempts the configured hosted language model first; if the provider is unavailable, it falls back to the built-in deterministic compiler for recognized behaviors. The model-backed path is not a model trained by this project. Hatchable's current project visibility is personal/private; change visibility in Hatchable Settings if it should be accessible to anonymous visitors.
+
+## Run and test
 Requires Node.js 20+.
 
 ```bash
@@ -79,3 +83,13 @@ ScriptForge uses the Microsoft Learn `@minecraft/server` stable reference as its
 The linked reference currently lists `@minecraft/server` **2.12.0** as the latest stable module version (the page also lists a separate preview version). ScriptForge's compatibility policy is to target the selected stable 2.x version, avoid preview/beta-only APIs, and report unsupported prompt fragments rather than silently pretending they were implemented. The generator is not a TypeScript compiler and does not execute code in Minecraft; generated scripts must still be reviewed against the exact game release and tested in a development world.
 
 Generation responses expose `apiReference`, `compatibility`, and `generationMode` metadata so the UI and downstream clients can show the selected API target and its validation limits.
+
+
+## Export and install a Behavior Pack
+
+After generating and reviewing the JavaScript, use **Download .mcpack**. ScriptForge builds a ZIP-based Minecraft Bedrock Behavior Pack with:
+- `manifest.json` declaring a data module and JavaScript script module.
+- `scripts/<filename>.js` containing the editable generated source.
+- A dependency on the selected stable `@minecraft/server` module version.
+
+Open the downloaded `.mcpack` with Minecraft to import it. In the target world's settings, open **Behavior Packs → My Packs** and activate the imported pack. Choose an API module version supported by your installed Minecraft release, then test in a copy of the world. A successful download/import does not guarantee runtime behavior; check the in-game Content Log for script errors.
