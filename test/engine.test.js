@@ -73,3 +73,12 @@ test("splits multiple instructions without splitting punctuation inside quoted t
   assert.equal(parts.length, 2);
   assert.match(parts[0], /Hello\. Welcome!/);
 });
+
+test("includes stable Microsoft Learn compatibility metadata", () => {
+  const result = generate("When a player joins, welcome them.", "2.12.0");
+  assert.equal(result.compatibility.module, "@minecraft/server");
+  assert.equal(result.compatibility.documentationChannel, "stable");
+  assert.equal(result.compatibility.documentedLatestStable, "2.12.0");
+  assert.equal(result.compatibility.previewApisAllowed, false);
+  assert.match(result.apiReference, /learn\.microsoft\.com/);
+});
