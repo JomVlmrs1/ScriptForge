@@ -1,45 +1,71 @@
-# Bedrock ScriptForge
+# Bedrock ScriptForge — AI Studio
 
-A mobile-friendly Minecraft Bedrock Script API JavaScript generator. GitHub Pages hosts the frontend and Railway runs the pure-JavaScript ScriptForge Native Engine. The engine has no OpenAI or third-party LLM dependency and needs no provider API key.
+ScriptForge is an independent, mobile-friendly prompt-to-JavaScript studio for Minecraft Bedrock Script API projects.
 
-## Generate a script
-1. Open https://jomvlmrs1.github.io/ScriptForge/
-2. Describe a supported behavior and select a stable Script API 2.x version.
-3. Select **Generate JavaScript**. The backend interprets the request with its own feature rules and emits editable JavaScript.
-4. Review, edit, and test the result in a development world before release.
+## Live architecture
+- **GitHub Pages** serves the responsive web editor.
+- **Railway** runs the Node.js compilation API.
+- The website submits a plain-language description to `POST /api/generate` and displays editable JavaScript.
+- No third-party AI provider, paid inference API, or provider key is required.
 
-## Native engine and honest limitations
-- `engine.js`: domain-specific intent detection, parameter extraction, and JavaScript templates.
-- `server.js`: dependency-free Node.js HTTP API, CORS, request validation, and per-IP rate limiting.
-- `index.html`: GitHub Pages editor and download workflow.
-- `test/engine.test.js`: built-in Node.js tests.
+## Current compiler
+The ScriptForge compiler uses an authored domain-specific pipeline:
+1. Normalize the user's description.
+2. Split a request into separate behavior instructions.
+3. Classify recognized Minecraft behavior intents.
+4. Extract supported parameters such as timer intervals, item counts, coordinates, weather, and event IDs.
+5. Compose JavaScript handlers and deduplicate `@minecraft/server` imports.
+6. Return editable source, detected behavior labels, and notes.
 
-The native engine currently supports player join, block break/place, block interaction, item use and inventory rewards, repeating timers, player teleport, weather, world time, scoreboard objectives, entity damage, entity spawn, and script events. Unsupported requests return a clear explanation rather than pretending to understand them or generating arbitrary unverified code.
+Supported behavior patterns currently include:
+- Player first spawn / join
+- Player leave and death
+- Chat messages
+- Block break, place, and interaction
+- Item use with inventory rewards
+- Repeating timers
+- Player teleportation
+- Weather and world time
+- Scoreboard objective creation
+- Entity damage and spawn events
+- Namespaced script events
+- Multiple recognized behaviors in one request
 
-This is a custom deterministic code-generation engine, not a newly trained neural network or general-purpose conversational model. It runs entirely from authored JavaScript rules and templates. Its feature coverage can be expanded in code over time.
+Unsupported requests return an explicit message. The compiler does not pretend to understand arbitrary requests.
 
-## Architecture
-- GitHub Pages: static frontend.
-- Railway: Node.js backend running `npm start`.
-- No OpenAI API calls, provider SDKs, external model, API key, or paid inference provider are used.
+**Honest AI disclosure:** This is a custom deterministic code-generation compiler, not a trained large language model or a neural network trained from scratch. It analyzes known Minecraft behavior patterns and composes authored JavaScript templates. A genuinely general-purpose self-hosted language model would require model weights, substantial compute/memory, training or fine-tuning data, and a model-serving runtime; none is currently deployed by this project.
 
-## Railway configuration
-Deploy this repository as the existing `scriptforge-ai-api` service from branch `main`, repository root.
+## Run and test
+Requires Node.js 20+.
+
+```bash
+npm test
+npm start
+```
+
+Health endpoint: `GET /health`
+
+Generation request:
+
+```json
+{
+  "description": "When a player joins, welcome them. Every 15 seconds send a message.",
+  "apiVersion": "2.12.0"
+}
+```
+
+## Railway
+Deploy the repository root from branch `main` as the existing `scriptforge-ai-api` service.
 - `ALLOWED_ORIGINS=https://jomvlmrs1.github.io`
-- Railway provides `PORT` automatically.
-- No `OPENAI_API_KEY` or `OPENAI_MODEL` variables are required. You may remove the old OpenAI variables from Railway after the new deployment is verified.
+- Railway supplies `PORT`.
+- No OpenAI key or other provider credentials are required.
 
-Health check: `GET /health`.
-Generation: `POST /api/generate` with JSON `{"description":"...","apiVersion":"2.12.0"}`.
-
-Run tests locally with `npm test` (Node.js 20+).
-
-## Production endpoints
+## Production URLs
 - Website: https://jomvlmrs1.github.io/ScriptForge/
 - API: https://scriptforge-ai-api-production.up.railway.app
 - Health: https://scriptforge-ai-api-production.up.railway.app/health
 
 ## Compatibility and disclaimer
-Generated scripts target the selected stable `@minecraft/server` 2.x dependency. API availability can vary with the Minecraft release and behavior-pack configuration; test scripts before publishing.
+Select an `@minecraft/server` stable version compatible with your target Minecraft release. API availability may differ by game version and pack configuration. Generated code is not executed or validated in Minecraft; review and test it in a development world.
 
-Bedrock ScriptForge is an independent AI-assisted project. It is not affiliated with, endorsed by, sponsored by, or connected to Microsoft or Mojang Studios. It is not an official Minecraft Bedrock Edition tool or Microsoft Script API service.
+Bedrock ScriptForge is not affiliated with, endorsed by, sponsored by, or connected to Microsoft or Mojang Studios. It is not an official Minecraft Bedrock Edition tool or Microsoft Script API service.
