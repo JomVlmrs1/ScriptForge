@@ -26,14 +26,14 @@ http.createServer(async(req,res)=>{
     res.writeHead(204,{...(origin?{"Access-Control-Allow-Origin":origin}:{}),"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Access-Control-Max-Age":"86400","Vary":"Origin"});return res.end();
   }
   const path=new URL(req.url,"http://localhost").pathname;
-  if(req.method==="GET"&&(path==="/"||path==="/health")) return reply(res,200,{status:"ok",service:"bedrock-scriptforge-native-engine",engine:"scriptforge-native",externalProvider:false,description:"Built-in deterministic Script API code generator; not a trained language model.",endpoint:"POST /api/generate",supportedFeatures:["player join","block break/place","block interaction","item use/rewards","repeating timer","teleport","weather","time","scoreboard","entity damage/spawn","script events"]},origin);
+  if(req.method==="GET"&&(path==="/"||path==="/health")) return reply(res,200,{status:"ok",service:"bedrock-scriptforge-native-engine",engine:"scriptforge-native",externalProvider:false,description:"Built-in deterministic Script API code generator; not a trained language model.",endpoint:"POST /api/generate",supportedFeatures:["player join","block break/place","block interaction","item use/rewards","repeating timer","teleport","weather","time","scoreboard","entity damage/spawn","script events","multiple combined behaviors"]},origin);
   if(req.method!=="POST"||path!=="/api/generate")return reply(res,404,{error:"Route not found. Use GET /health or POST /api/generate."},origin);
   const ip=(req.headers["x-forwarded-for"]||req.socket.remoteAddress||"unknown").split(",")[0].trim(),now=Date.now(),previous=limits.get(ip);
   if(!previous||now-previous.time>60000)limits.set(ip,{time:now,count:1});else previous.count++;
-  if(limits.get(ip).count>20)return reply(res,429,{error:"Too many requests. Wait one minute and try again."},origin);
+  if(limits.get(ip).count>60)return reply(res,429,{error:"Too many requests. Wait one minute and try again."},origin);
   let input;try{input=await readBody(req);}catch(error){return reply(res,400,{error:error.message},origin);}
   const description=typeof input.description==="string"?input.description.trim():"",version=typeof input.apiVersion==="string"?input.apiVersion:"";
-  if(!description||description.length>6000)return reply(res,400,{error:"Enter a description up to 6,000 characters."},origin);
+  if(!description||description.length>20000)return reply(res,400,{error:"Enter a description up to 20,000 characters."},origin);
   if(!/^2\.\d+\.\d+$/.test(version))return reply(res,400,{error:"Select a stable Script API 2.x version."},origin);
   try{
     const result=generate(description,version);
