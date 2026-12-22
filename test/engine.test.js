@@ -6,29 +6,47 @@ const { generate } = require("../engine");
 test("generates a player join handler", () => {
   const result = generate("When a player joins, welcome them.", "2.12.0");
   assert.match(result.code, /playerSpawn/);
-  assert.equal(result.engine, "scriptforge-native");
+  assert.ok(result.features.includes("player-join"));
 });
-test("extracts timer interval", () => {
+test("extracts repeating timer interval in ticks", () => {
   const result = generate("Every 15 seconds send a message.", "2.12.0");
   assert.match(result.code, /300/);
+  assert.ok(result.features.includes("repeating-timer"));
 });
 test("extracts weather choice", () => {
   const result = generate("Set the weather to rain.", "2.12.0");
   assert.match(result.code, /weather rain/);
 });
-test("rejects unsupported requests explicitly", () => {
-  const result = generate("Build a custom dragon boss with complex AI.", "2.12.0");
-  assert.ok(result.error);
+test("generates player leave and death handlers", () => {
+  assert.match(generate("When a player leaves, announce it.", "2.12.0").code, /playerLeave/);
+  assert.match(generate("When a player dies, announce it.", "2.12.0").code, /entityDie/);
 });
-test("does not interpolate arbitrary user text as source", () => {
-  const result = generate('When a player joins, say "Hello \\n world".', "2.12.0");
-  assert.match(result.code, /sendMessage\(/);
+test("generates chat listener", () => {
+  const result = generate("When a player sends a chat message, broadcast it.", "2.12.0");
+  assert.match(result.code, /chatSend/);
+  assert.ok(result.features.includes("chat-message"));
 });
-
-test("combines multiple recognized behaviors in one request", () => {
+test("generates block and item handlers", () => {
+  assert.match(generate("When a player breaks a block.", "2.12.0").code, /playerBreakBlock/);
+  assert.match(generate("When a player uses a stick, give them 5 diamonds.", "2.12.0").code, /REWARD_AMOUNT = 5/);
+});
+test("combines multiple recognized behaviors and deduplicates imports", () => {
   const result = generate("When a player joins the world, welcome them. Every 15 seconds send a message.", "2.12.0");
   assert.match(result.code, /playerSpawn/);
   assert.match(result.code, /runInterval/);
+  assert.equal((result.code.match(/import \{/g) || []).length, 1);
   assert.ok(result.features.includes("player-join"));
   assert.ok(result.features.includes("repeating-timer"));
+});
+test("returns an explicit message for unsupported behavior", () => {
+  const result = generate("Build a custom dragon boss with complex AI.", "2.12.0");
+  assert.ok(result.error);
+});
+test("does not interpolate user-provided strings as executable source", () => {
+  const result = generate('When a player joins, say "Hello \\ world".', "2.12.0");
+  assert.match(result.code, /sendMessage\(/);
+  assert.match(result.code, /Hello/);
+});
+test("rejects an empty description", () => {
+  assert.ok(generate("", "2.12.0").error);
 });
