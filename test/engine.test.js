@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { generate } = require("./engine");
+const { generate } = require("../engine");
 
 test("generates a player join handler", () => {
   const result = generate("When a player joins, welcome them.", "2.12.0");
