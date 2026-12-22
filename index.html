@@ -37,7 +37,7 @@
 </main>
 <script>
 const $=id=>document.getElementById(id);let generated='';let lastApi='2.12.0';
-const API_BASE_URL = 'https://SCRIPTforge-api.up.railway.app';
+const API_BASE_URL = 'https://scriptforge-ai-api-production.up.railway.app';
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 function cleanFilename(value){let name=(value||'main').trim().replace(/\\/g,'/').split('/').pop().replace(/[^a-zA-Z0-9._-]/g,'_').replace(/\.js$/i,'').replace(/\.+$/,'');return (name||'main')+'.js';}
 function makeCode(raw){
