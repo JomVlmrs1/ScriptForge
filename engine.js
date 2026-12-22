@@ -159,24 +159,23 @@ if (!world.scoreboard.getObjective(OBJECTIVE_ID)) {
 function generate(description, apiVersion) {
   const raw = String(description || "").trim();
   if (!raw) return { error: "Enter a description for the script.", engine: "scriptforge-native", apiVersion };
-  // Allow users to describe several independent behaviors in one request.
-  // Split on sentence boundaries and common conjunctions, then combine the
-  // handlers produced by the existing deterministic feature generators.
+  // Split a multi-part request into independent behavior descriptions.
   const parts = raw
-    .split(/(?:\\n+|[.!?;]+\\s*|\\s+(?:and then|also|additionally)\\s+)/i)
+    .split(/(?:\n+|[.!?;]+\s*|\s+(?:and then|also|additionally)\s+)/i)
     .map(part => part.trim())
     .filter(Boolean);
   if (parts.length < 2) return generateSingle(raw, apiVersion);
   const results = parts.map(part => generateSingle(part, apiVersion));
   const successful = results.filter(item => typeof item.code === "string" && item.code.trim());
-  const uniqueFeatures = [...new Set(successful.flatMap(item => item.features || []))];
   if (successful.length < 2) return generateSingle(raw, apiVersion);
+
   const importsFound = new Set();
   const bodies = [];
+  const uniqueFeatures = [...new Set(successful.flatMap(item => item.features || []))];
   for (const item of successful) {
-    const lines = item.code.split("\\n");
+    const lines = item.code.split("\n");
     for (const line of lines) {
-      const match = line.match(/^import \\{ (.+) \\} from "@minecraft\\/server";$/);
+      const match = line.match(/^import \{ (.+) \} from "@minecraft\/server";$/);
       if (match) for (const name of match[1].split(",").map(value => value.trim())) importsFound.add(name);
     }
     const body = lines.filter(line =>
@@ -184,14 +183,14 @@ function generate(description, apiVersion) {
       !line.startsWith("// Module:") &&
       !line.startsWith("// API dependency:") &&
       !line.startsWith("import {")
-    ).join("\\n").trim();
+    ).join("\n").trim();
     if (body) bodies.push(body);
   }
   if (bodies.length < 2) return generateSingle(raw, apiVersion);
   return {
     code: banner(apiVersion) + imports([...importsFound]) +
-      "// Combined request: " + uniqueFeatures.join(", ") + "\\n\\n" +
-      bodies.join("\\n\\n// --- Next generated behavior ---\\n\\n") + "\\n",
+      "// Combined request: " + uniqueFeatures.join(", ") + "\n\n" +
+      bodies.join("\n\n// --- Next generated behavior ---\n\n") + "\n",
     engine: "scriptforge-native",
     apiVersion,
     features: uniqueFeatures,
