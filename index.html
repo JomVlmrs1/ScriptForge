@@ -90,7 +90,7 @@ function makeCode(raw){
 }
 function generate(){
  const idea=$('idea').value.trim();if(!idea){$('inputStatus').textContent='Enter a description before generating.';return;}
- const code=makeCode(idea);if(!code){$('inputStatus').textContent='No matching documented starter pattern. Try player join, block break/place/interact, item use, timer, teleport, weather, time, scoreboard, entity hurt/spawn, or script event. Use script events instead of chat hooks on the stable API.';return;}
+ if($('api').value.startsWith('1.')){$('inputStatus').textContent='Legacy 1.x versions are listed for manifest compatibility, but the current ScriptForge code templates target the stable 2.x API. Select a 2.x version to generate a script safely.';return;}\n const code=makeCode(idea);if(!code){$('inputStatus').textContent='No matching documented stable starter pattern. Try player join, block break/place/interact, item use, timer, teleport, weather, time, scoreboard, entity hurt/spawn, or script event. Chat-send hooks are not included because they are not in the current stable API surface.';return;}
  generated=code;lastApi=$('api').value;$('output').textContent=code;$('codeLabel').textContent=cleanFilename($('filename').value)+' · @minecraft/server '+lastApi;
  $('inputStatus').textContent=(lastApi.startsWith('1.')?'Legacy 1.x dependency selected. Check compatibility with that historical API. ':'')+'JavaScript generated. Review it before adding it to your Behavior Pack.';$('outputStatus').textContent='Ready to copy or download.';$('download').disabled=$('copy').disabled=$('manifest').disabled=false;
 }
