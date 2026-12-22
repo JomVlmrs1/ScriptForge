@@ -25,7 +25,7 @@ Set these Railway service variables:
 - `ALLOWED_ORIGINS`: `https://jomvlmrs1.github.io`
 - Optional `OPENAI_MODEL`: defaults to `gpt-4o-mini`.
 
-After Railway generates a public domain, set that exact URL as `API_BASE_URL` in `index.html` (without a trailing slash), then commit the frontend update and let GitHub Pages publish it.
+The Railway service domain configured in the frontend is `https://scriptforge-ai-api-production.up.railway.app`. The GitHub Pages editor calls this API directly.
 
 Health check: `/health`. Generation endpoint: `POST /api/generate`.
 
