@@ -9,7 +9,7 @@ ScriptForge is an independent, mobile-friendly prompt-to-JavaScript studio for M
 - No third-party AI provider, paid inference API, or provider key is required.
 
 ## Current prompt compiler
-The ScriptForge compiler uses an authored domain-specific pipeline:
+The GitHub Pages / Railway compiler uses an authored domain-specific pipeline:
 1. Normalize the user's description.
 2. Split a request into separate behavior instructions.
 3. Classify recognized Minecraft behavior intents.
@@ -35,7 +35,7 @@ Unsupported requests return an explicit message. The compiler does not pretend t
 
 **Honest AI disclosure:** This is a custom deterministic code-generation compiler, not a trained large language model or a neural network trained from scratch. It analyzes known Minecraft behavior patterns and composes authored JavaScript templates. A genuinely general-purpose self-hosted language model would require model weights, substantial compute/memory, training or fine-tuning data, and a model-serving runtime; none is currently deployed by this project.
 
-## Run and test
+## Hatchable edition\nThe Hatchable project (`bedrock-scriptforge`) uses the same editor interface. Its API attempts the configured hosted language model first; if the provider is unavailable, it falls back to the built-in deterministic compiler for recognized behaviors. The model-backed path is not a model trained by this project. Hatchable's current project visibility is personal/private; change visibility in Hatchable Settings if it should be accessible to anonymous visitors.\n\n## Run and test
 Requires Node.js 20+.
 
 ```bash
