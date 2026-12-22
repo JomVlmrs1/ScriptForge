@@ -101,16 +101,23 @@ async function generate(){
  const button=$('generate');button.disabled=true;button.textContent='Generating…';$('inputStatus').textContent='Understanding your description and creating a Bedrock JavaScript script…';
  try{
   let code=null;
-  if(location.hostname.endsWith('hatchable.site')){
-   const response=await fetch('/api/generate-script',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({description:idea,apiVersion:$('api').value}),signal:AbortSignal.timeout(55000)});
-   const data=await response.json().catch(()=>({}));
-   if(!response.ok)throw new Error(data.error||'AI generation service returned HTTP '+response.status+'.');
-   code=data.script;
-   if(typeof code!=='string'||!code.trim())throw new Error('The generator returned an empty script. Please reword your description and try again.');
-  }else{
-   code=makeCode(idea);
-   if(!code)throw new Error('This GitHub Pages copy has no connected AI backend. Open the Hatchable app to generate custom descriptions, or use a supported preset.');
+  // Both the Hatchable app and GitHub Pages use the same hosted generator.
+  // GitHub Pages is static, so custom AI generation is delegated to Hatchable.
+  const apiUrl=location.hostname.endsWith('hatchable.site')
+   ? '/api/generate-script'
+   : 'https://bedrock-scriptforge.hatchable.site/api/generate-script';
+  let response;
+  try{
+   response=await fetch(apiUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({description:idea,apiVersion:$('api').value}),signal:AbortSignal.timeout(55000)});
+  }catch(networkError){
+   throw new Error('Could not reach the shared ScriptForge AI service. Check your connection, and make sure the Hatchable project is publicly accessible.');
   }
+  const contentType=response.headers.get('content-type')||'';
+  const data=contentType.includes('application/json')?await response.json().catch(()=>({})):({});
+  if(!response.ok)throw new Error(data.error||'AI service returned HTTP '+response.status+'.');
+  if(!contentType.includes('application/json'))throw new Error('The Hatchable project is private or returned a sign-in page. Set the Hatchable project visibility to Public to let GitHub Pages use the shared generator.');
+  code=data.script;
+  if(typeof code!=='string'||!code.trim())throw new Error(data.error||'The shared generator returned no script. Please try again.');
   generated=code.trim()+'\\n';lastApi=$('api').value;$('output').value=generated;$('codeLabel').textContent=cleanFilename($('filename').value)+' · @minecraft/server '+lastApi;
   $('inputStatus').textContent='Script generated from your description. Review and test it in a development world.';$('outputStatus').textContent='Ready to copy or download.';$('download').disabled=$('copy').disabled=$('manifest').disabled=false;
  }catch(error){
