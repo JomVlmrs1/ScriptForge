@@ -2,96 +2,184 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101914"><meta name="description" content="Generate Minecraft Bedrock JavaScript scripts using the official stable @minecraft/server Script API reference.">
-<title>Bedrock ScriptForge — Script Generator</title>
+<meta name="theme-color" content="#0b1110">
+<meta name="description" content="Bedrock ScriptForge turns plain-language gameplay ideas into editable Minecraft Bedrock Script API JavaScript.">
+<title>ScriptForge AI Studio — Bedrock Script API</title>
 <style>
-:root{color-scheme:dark;--bg:#0b120e;--panel:#142019;--panel2:#1a2a20;--line:#304638;--text:#edf7ef;--muted:#a1b6a6;--green:#82e49a;--lime:#c2f27b;--red:#ff9b8e}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 8% 0%,#1b3c27 0,transparent 40%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}button,textarea,input,select{font:inherit}header{position:sticky;top:0;z-index:4;background:#0b120eee;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}.nav{max-width:1240px;margin:auto;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:900;letter-spacing:.2px}.brand span{color:var(--green)}a{color:var(--green)}.pill{border:1px solid #42624b;color:var(--green);padding:4px 9px;border-radius:99px;font-size:11px;font-weight:850;white-space:nowrap}.wrap{flex:1 0 auto;display:flex;flex-direction:column;width:100%;max-width:1240px;margin:0 auto;padding:30px 20px 30px}.hero{margin-bottom:24px}.eyebrow{color:var(--lime);font-size:12px;font-weight:850;letter-spacing:1.4px;text-transform:uppercase}.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:8px 0}.hero p{max-width:780px;color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:17px}.panel{background:linear-gradient(155deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:17px;padding:19px;min-width:0}.panel h2{font-size:18px;margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 13px}label{display:block;font-weight:750;margin:13px 0 6px}textarea,input,select{width:100%;background:#0b1510;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px;outline:none}textarea:focus,input:focus,select:focus{border-color:var(--green)}textarea{min-height:175px;resize:vertical}.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:130px}.btn{border:1px solid var(--line);background:#22372a;color:var(--text);border-radius:10px;padding:10px 13px;font-weight:800;cursor:pointer}.btn.primary{background:var(--green);color:#102016;border-color:var(--green)}.btn:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.chip{background:#203629;border:1px solid var(--line);border-radius:999px;padding:6px 10px;color:#e1f2e4;font-size:12px;cursor:pointer}.codehead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.codehead small{color:var(--muted)}pre{margin:0;background:#08100b;border:1px solid #293d30;border-radius:12px;padding:15px;min-height:330px;max-height:600px;overflow:auto;white-space:pre;tab-size:2}.code-editor{min-height:390px;max-height:65vh;resize:vertical;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;color:#d8f5dc;white-space:pre;tab-size:2;overflow:auto}.status{font-size:13px;color:var(--muted);margin-top:9px;min-height:20px}.notice{margin-top:16px;border:1px solid #485c3e;background:#1b291b;border-radius:12px;padding:12px 14px;color:#d9ead8;font-size:13px}.footer{margin-top:auto;padding-top:24px;color:var(--muted);font-size:13px}.api-note{font-size:12px;color:var(--muted);margin-top:6px}.filename-hint{font-size:12px;color:var(--muted);margin-top:5px}@media(max-width:800px){.grid{grid-template-columns:1fr}.wrap{padding:23px 13px 48px}.panel{padding:15px}.nav{padding:11px 13px}pre{min-height:260px}.code-editor{min-height:300px}.pill{font-size:10px}}
-@media (max-width: 960px){.grid{grid-template-columns:minmax(0,1fr)}.wrap{max-width:760px}.panel{min-width:0}}
-@media (max-width: 640px){body{font-size:14px}.nav{align-items:flex-start;flex-wrap:wrap;padding:10px 14px}.brand{font-size:15px}.nav .pill{margin-left:auto;max-width:100%;white-space:normal;text-align:center}.wrap{width:100%;padding:20px 12px 40px}.hero{margin-bottom:18px}.hero h1{font-size:clamp(27px,8vw,38px)}.grid{grid-template-columns:minmax(0,1fr);gap:12px}.panel{padding:14px;border-radius:14px}.row{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}.row>div{min-width:0;width:100%}.chips{gap:6px}.chip{min-height:40px;padding:8px 11px}.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.actions .btn{width:100%;min-height:44px;padding:10px 8px}.codehead{align-items:flex-start;flex-wrap:wrap}.codehead>div{min-width:0}.codehead small{overflow-wrap:anywhere}pre{width:100%;min-width:0;min-height:240px;max-height:55vh;padding:12px;overflow:auto;overscroll-behavior:contain}.code-editor{width:100%;min-width:0;min-height:300px;max-height:60vh;padding:12px;font-size:12px;overflow:auto}.notice{padding:11px}.footer{overflow-wrap:anywhere}}
-@media (max-width: 380px){.nav .pill{font-size:9px;padding:4px 7px}.wrap{padding-left:9px;padding-right:9px}.panel{padding:11px}.actions{grid-template-columns:minmax(0,1fr)}.chip{font-size:11px}.hero h1{font-size:27px}}
-@media (min-width: 1200px){.wrap{padding-left:24px;padding-right:24px}.grid{align-items:stretch}.panel{padding:22px}}
-@media (prefers-reduced-motion: reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
-
+:root{color-scheme:dark;--bg:#0b1110;--surface:#111b18;--surface2:#17231e;--surface3:#1d2d25;--line:#2a4035;--text:#edf6f0;--muted:#9caf9f;--green:#91edaa;--mint:#c1f6d0;--amber:#f0d18b;--red:#ff9d91;--shadow:0 18px 60px #0005}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% -10%,#1c5033 0,transparent 38%),radial-gradient(ellipse at 95% 15%,#18382b 0,transparent 30%),var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,textarea,input,select{font:inherit}button{cursor:pointer}a{color:var(--green)}.shell{max-width:1320px;margin:auto;padding:0 22px}
+.topbar{height:68px;position:sticky;top:0;z-index:10;border-bottom:1px solid #ffffff12;background:#0b1110e8;backdrop-filter:blur(18px)}.topinner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:.2px}.logo{width:35px;height:35px;border-radius:11px;background:linear-gradient(145deg,#b4f6bf,#4ba66b);display:grid;place-items:center;color:#0c2113;font-size:19px;box-shadow:0 6px 20px #65d98735}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.4px;font-weight:800;text-transform:uppercase}.topright{display:flex;align-items:center;gap:12px}.statusdot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;box-shadow:0 0 12px #91edaa}.statuslabel{font-size:12px;color:var(--muted)}.version{border:1px solid #3c5a48;color:var(--mint);background:#14271c;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:850}
+main{padding:42px 0 34px}.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin-bottom:27px}.kicker{color:var(--green);font-size:11px;font-weight:900;letter-spacing:1.8px;text-transform:uppercase}.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.04;letter-spacing:-1.8px;margin:10px 0 12px}.hero h1 span{color:var(--green)}.hero p{max-width:740px;margin:0;color:var(--muted);font-size:15px}.hero-meta{flex:0 0 auto;text-align:right;color:var(--muted);font-size:12px}.hero-meta strong{display:block;color:var(--mint);font-size:13px;margin-bottom:3px}
+.workspace{display:grid;grid-template-columns:minmax(330px,.84fr) minmax(0,1.16fr);gap:17px;align-items:stretch}.card{min-width:0;background:linear-gradient(155deg,#17251e,#101a16 72%);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}.cardhead{padding:19px 20px 15px;border-bottom:1px solid #ffffff0c;display:flex;align-items:center;justify-content:space-between;gap:12px}.step{display:flex;align-items:center;gap:10px}.stepnum{width:27px;height:27px;border:1px solid #46664f;background:#1b3524;color:var(--green);display:grid;place-items:center;border-radius:9px;font-size:12px;font-weight:900}.cardhead h2{font-size:16px;margin:0}.cardhead p{font-size:11px;color:var(--muted);margin:2px 0 0}.cardbody{padding:19px 20px 20px}
+.labelrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}label{font-size:12px;font-weight:850;color:#dbe9df}.hint{font-size:11px;color:var(--muted)}textarea,input,select{width:100%;background:#0b1410;border:1px solid #304639;border-radius:11px;color:var(--text);padding:12px;outline:none;transition:border .15s,box-shadow .15s}textarea:focus,input:focus,select:focus{border-color:#85d99b;box-shadow:0 0 0 3px #85d99b18}#idea{min-height:180px;resize:vertical;line-height:1.6}::placeholder{color:#667a6b}.examples{margin:15px 0 18px}.examples-title{font-size:11px;color:var(--muted);font-weight:800;margin-bottom:8px}.chips{display:flex;gap:7px;flex-wrap:wrap}.chip{border:1px solid #344b3c;background:#1b2b22;color:#d5e9d9;border-radius:999px;padding:7px 10px;font-size:11px;font-weight:700;transition:.15s}.chip:hover,.chip[aria-pressed=true]{border-color:#7fce91;background:#24452e;color:#fff}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:17px}.field select,.field input{margin-top:7px;padding:10px;font-size:12px}.microcopy{font-size:10px;color:var(--muted);margin-top:5px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.btn{border:1px solid #395443;background:#203429;color:var(--text);border-radius:10px;padding:10px 14px;font-size:12px;font-weight:850;transition:transform .15s,border .15s,background .15s}.btn:hover:not(:disabled){transform:translateY(-1px);border-color:#83d997}.btn.primary{background:linear-gradient(135deg,#a8f1b6,#75d98f);border-color:#9de9ad;color:#0d2113;box-shadow:0 7px 22px #70d68b25}.btn:disabled{opacity:.4;cursor:not-allowed}.btn.full{flex:1;min-height:43px}.message{min-height:22px;margin-top:11px;color:var(--muted);font-size:11px}.message.error{color:var(--red)}.message.success{color:var(--green)}
+.editorbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.fileinfo{display:flex;align-items:center;gap:9px;min-width:0}.fileicon{width:29px;height:33px;display:grid;place-items:center;border:1px solid #3c5946;border-radius:7px;color:var(--green);font-size:10px;font-weight:900}.filename{font-size:12px;font-weight:850;overflow-wrap:anywhere}.filemeta{font-size:10px;color:var(--muted)}.editor-actions{display:flex;gap:7px;flex-wrap:wrap}.editor-actions .btn{padding:8px 10px;font-size:11px}.codewrap{margin-top:15px;border:1px solid #2a4035;border-radius:12px;overflow:hidden;background:#09110d}.code-toolbar{height:35px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;background:#111d16;border-bottom:1px solid #25382c;color:var(--muted);font-size:10px}.lights{display:flex;gap:5px}.lights i{width:7px;height:7px;border-radius:50%;background:#46634d}.codearea{display:block;width:100%;min-height:430px;max-height:65vh;border:0;border-radius:0;resize:vertical;padding:16px;background:#09110d;color:#d5f2dc;font:12px/1.75 "SFMono-Regular",Consolas,Monaco,monospace;tab-size:2;white-space:pre;overflow:auto;box-shadow:none}.codearea:focus{border:0;box-shadow:inset 0 0 0 1px #7cce91}.resultmeta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}.featurelist{display:flex;gap:6px;flex-wrap:wrap}.feature{border:1px solid #355542;background:#182a20;color:#b9e9c4;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800}.emptyhint{color:var(--muted);font-size:11px}
+.notice{margin-top:17px;border:1px solid #5a5234;background:#252316;border-radius:13px;padding:13px 15px;color:#e8dfbc;font-size:11px}.notice strong{color:#fff0bd}.footer{padding:25px 0 30px;margin-top:auto;border-top:1px solid #ffffff12;color:var(--muted);font-size:11px}.footergrid{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.footer p{margin:0;max-width:850px}.footer .links{display:flex;gap:13px;flex-wrap:wrap}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}.hero-meta{text-align:left}.codearea{min-height:340px}}
+@media(max-width:600px){.shell{padding:0 12px}.topbar{height:60px}.brand{font-size:13px}.topright .statuslabel{display:none}main{padding:27px 0}.hero h1{font-size:36px;letter-spacing:-1.1px}.hero p{font-size:13px}.cardhead{padding:15px}.cardbody{padding:15px}.settings{grid-template-columns:1fr}.actions{display:grid;grid-template-columns:1fr 1fr}.actions .btn.full{grid-column:1/-1}.editorbar{align-items:flex-start}.editor-actions{width:100%}.editor-actions .btn{flex:1}.codearea{min-height:310px;font-size:11px;padding:12px}.notice{padding:11px}.footergrid{display:block}.footer .links{margin-top:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><div class="nav"><div class="brand">◈ Bedrock <span>ScriptForge</span></div><span class="pill">OFFICIAL SCRIPT API · STABLE</span></div></header>
-<main class="wrap">
-<section class="hero"><div class="eyebrow">Minecraft Bedrock · JavaScript</div><h1>Build your behavior scripts.</h1><p>Describe one or more gameplay behaviors and generate editable JavaScript using ScriptForge's built-in code engine. No external AI provider or API key is required.</p></section>
-<div class="grid">
-<section class="panel">
-<h2>1. Script settings</h2><p class="sub">Describe the event and what the script should do.</p>
-<div class="chips" role="group" aria-label="Script description presets"><button type="button" class="chip" data-example="When a player joins the world for the first time, send them a welcome message.">Player join</button><button type="button" class="chip" data-example="When a player breaks a block, tell them the broken block type.">Break block</button><button type="button" class="chip" data-example="When a player places a block, tell them the placed block type.">Place block</button><button type="button" class="chip" data-example="When a player interacts with a block, send them the block type.">Block interact</button><button type="button" class="chip" data-example="When a player uses a stick, give them 5 diamonds.">Use item</button><button type="button" class="chip" data-example="Every 10 seconds, send a message to all players.">Repeating timer</button><button type="button" class="chip" data-example="When a player takes damage, send them a warning message.">Player damage</button><button type="button" class="chip" data-example="When an entity spawns, log its entity type.">Entity spawn</button><button type="button" class="chip" data-example="Teleport all online players to coordinates x 0, y 80, z 0 in the overworld.">Teleport players</button><button type="button" class="chip" data-example="Set the overworld weather to clear.">Clear weather</button><button type="button" class="chip" data-example="Set the world time to night.">Set night</button><button type="button" class="chip" data-example="Create a scoreboard objective named scriptforge_score.">Scoreboard</button><button type="button" class="chip" data-example="When the script event scriptforge:hello is triggered, broadcast its message.">Script event</button></div>
-<label for="idea">Your script description</label><textarea id="idea" placeholder="Example: When a player joins the world, welcome them with a message..."></textarea><div class="api-note">Combine multiple behaviors in one description. The built-in engine recognizes supported patterns; it is not a general-purpose trained AI model.</div>
-<div class="row"><div><label for="api">Stable API version</label><select id="api"><optgroup label="Current stable 2.x"><option value="2.12.0" selected>2.12.0 · Stable (current)</option><option value="2.11.0">2.11.0 · Stable</option><option value="2.10.0">2.10.0 · Stable</option><option value="2.9.0">2.9.0 · Stable</option><option value="2.8.0">2.8.0 · Stable</option><option value="2.7.0">2.7.0 · Stable</option><option value="2.6.0">2.6.0 · Stable</option><option value="2.5.0">2.5.0 · Stable</option><option value="2.4.0">2.4.0 · Stable</option><option value="2.3.0">2.3.0 · Stable</option><option value="2.2.0">2.2.0 · Stable</option><option value="2.1.0">2.1.0 · Stable</option><option value="2.0.0">2.0.0 · Stable</option></optgroup><optgroup label="Previous stable 1.x"><option value="1.19.0">1.19.0 · Stable (legacy)</option><option value="1.18.0">1.18.0 · Stable (legacy)</option><option value="1.17.0">1.17.0 · Stable (legacy)</option><option value="1.16.0">1.16.0 · Stable (legacy)</option><option value="1.15.0">1.15.0 · Stable (legacy)</option><option value="1.14.0">1.14.0 · Stable (legacy)</option><option value="1.13.0">1.13.0 · Stable (legacy)</option><option value="1.12.0">1.12.0 · Stable (legacy)</option><option value="1.11.0">1.11.0 · Stable (legacy)</option><option value="1.10.0">1.10.0 · Stable (legacy)</option><option value="1.9.0">1.9.0 · Stable (legacy)</option><option value="1.8.0">1.8.0 · Stable (legacy)</option><option value="1.7.0">1.7.0 · Stable (legacy)</option><option value="1.6.0">1.6.0 · Stable (legacy)</option><option value="1.5.0">1.5.0 · Stable (legacy)</option><option value="1.4.0">1.4.0 · Stable (legacy)</option><option value="1.3.0">1.3.0 · Stable (legacy)</option><option value="1.2.0">1.2.0 · Stable (legacy)</option><option value="1.1.0">1.1.0 · Stable (legacy)</option><option value="1.0.0">1.0.0 · Stable (legacy)</option></optgroup></select><div class="api-note">Includes every stable version listed by Microsoft Learn. Beta and preview versions are excluded.</div></div><div><label for="filename">Output filename</label><input id="filename" value="main.js" maxlength="64" autocomplete="off"><div class="filename-hint">The .js extension is added automatically.</div></div></div>
-<div class="actions"><button class="btn primary" id="generate">Generate JavaScript</button><button class="btn" id="clear">Clear</button></div><div class="status" id="inputStatus" aria-live="polite"></div>
+<header class="topbar"><div class="shell topinner"><div class="brand"><div class="logo">⌘</div><div>ScriptForge<small>BEDROCK AI STUDIO</small></div></div><div class="topright"><span class="statuslabel"><i class="statusdot"></i> API service</span><span class="version">SCRIPT API · STABLE</span></div></div></header>
+<main class="shell">
+<section class="hero"><div><div class="kicker">Minecraft Bedrock · JavaScript automation</div><h1>From idea to <span>game logic.</span></h1><p>Describe the gameplay behavior you want. ScriptForge analyzes your request, composes supported Script API handlers, and gives you editable JavaScript to take into your behavior pack.</p></div><div class="hero-meta"><strong>ScriptForge Compiler Engine</strong>Prompt analysis · Code composition · Editable output</div></section>
+<div class="workspace">
+<section class="card">
+<div class="cardhead"><div class="step"><span class="stepnum">01</span><div><h2>Describe your behavior</h2><p>Tell the compiler what should happen in your world.</p></div></div></div>
+<div class="cardbody">
+<div class="labelrow"><label for="idea">Your instructions</label><span class="hint" id="charcount">0 / 20,000</span></div>
+<textarea id="idea" maxlength="20000" placeholder="Example: When a player joins for the first time, welcome them. Every 30 seconds, send all online players a reminder."></textarea>
+<div class="examples"><div class="examples-title">QUICK START · LOAD A STARTER PROMPT</div><div class="chips" id="examples">
+<button class="chip" type="button" data-prompt="When a player joins the world for the first time, welcome them with a message.">Player join</button>
+<button class="chip" type="button" data-prompt="When a player leaves the world, announce it to everyone.">Player leave</button>
+<button class="chip" type="button" data-prompt="When a player dies, announce their death.">Player death</button>
+<button class="chip" type="button" data-prompt="When a player breaks a block, tell them its block type.">Block break</button>
+<button class="chip" type="button" data-prompt="When a player places a block, tell them its block type.">Block place</button>
+<button class="chip" type="button" data-prompt="When a player sends a chat message, broadcast the sender and message.">Chat event</button>
+<button class="chip" type="button" data-prompt="When a player uses a stick, give them 5 diamonds.">Item reward</button>
+<button class="chip" type="button" data-prompt="Every 15 seconds, send a message to all players.">Repeating timer</button>
+<button class="chip" type="button" data-prompt="Teleport all players to coordinates 0, 80, 0.">Teleport</button>
+<button class="chip" type="button" data-prompt="Set the overworld weather to clear.">Weather</button>
+<button class="chip" type="button" data-prompt="Set the world time to night.">World time</button>
+<button class="chip" type="button" data-prompt="Create a scoreboard objective named quest_points.">Scoreboard</button>
+<button class="chip" type="button" data-prompt="When an entity spawns, log its type.">Entity spawn</button>
+<button class="chip" type="button" data-prompt="When script event scriptforge:hello is triggered, broadcast its message.">Script event</button>
+</div></div>
+<div class="settings">
+<div class="field"><label for="api">Target @minecraft/server version</label><select id="api"><option value="2.12.0" selected>2.12.0 · Stable</option><option value="2.11.0">2.11.0 · Stable</option><option value="2.10.0">2.10.0 · Stable</option><option value="2.9.0">2.9.0 · Stable</option><option value="2.8.0">2.8.0 · Stable</option><option value="2.7.0">2.7.0 · Stable</option><option value="2.6.0">2.6.0 · Stable</option><option value="2.5.0">2.5.0 · Stable</option><option value="2.4.0">2.4.0 · Stable</option><option value="2.3.0">2.3.0 · Stable</option><option value="2.2.0">2.2.0 · Stable</option><option value="2.1.0">2.1.0 · Stable</option><option value="2.0.0">2.0.0 · Stable</option></select><div class="microcopy">Choose a version supported by your Minecraft release.</div></div>
+<div class="field"><label for="filename">JavaScript filename</label><input id="filename" value="main.js" maxlength="64" autocomplete="off"><div class="microcopy">A .js extension is applied automatically.</div></div>
+</div>
+<div class="actions"><button class="btn primary full" id="generate">✦ Generate JavaScript</button><button class="btn" id="clear">Reset</button></div>
+<div class="message" id="inputStatus" aria-live="polite">Ready. Describe a behavior or choose a starter prompt.</div>
+</div>
 </section>
-<section class="panel">
-<div class="codehead"><div><h2>2. Generated script</h2><small id="codeLabel">No script generated yet</small></div><span class="pill">.JS FILE</span></div>
-<label for="output">Your editable JavaScript code</label><textarea id="output" class="code-editor" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="// Your generated JavaScript will appear here."></textarea><div class="api-note">Edit this code directly or replace it with your own JavaScript. Your edits are included when you copy or download.</div>
-<div class="actions"><button class="btn primary" id="download" disabled>Download .js</button><button class="btn" id="copy" disabled>Copy code</button><button class="btn" id="manifest" disabled>Download manifest.json</button></div><div class="status" id="outputStatus" aria-live="polite"></div>
+<section class="card">
+<div class="cardhead"><div class="step"><span class="stepnum">02</span><div><h2>Generated source code</h2><p>Review and edit your JavaScript before export.</p></div></div><span class="version">.JS SOURCE</span></div>
+<div class="cardbody">
+<div class="editorbar"><div class="fileinfo"><div class="fileicon">JS</div><div><div class="filename" id="filetitle">main.js</div><div class="filemeta" id="filemeta">Waiting for a prompt</div></div></div><div class="editor-actions"><button class="btn" id="copy" disabled>Copy code</button><button class="btn primary" id="download" disabled>Download .js</button></div></div>
+<div class="codewrap"><div class="code-toolbar"><span>● &nbsp; JavaScript · editable</span><div class="lights"><i></i><i></i><i></i></div></div><textarea id="output" class="codearea" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Generated JavaScript source" placeholder="// Your generated source code will appear here.&#10;// It will remain editable after generation."></textarea></div>
+<div class="resultmeta"><div class="featurelist" id="features"><span class="emptyhint">No generated behaviors yet</span></div><span class="hint" id="outputStatus" aria-live="polite">No output</span></div>
+<div class="actions"><button class="btn" id="manifest" disabled>Download manifest.json</button><button class="btn" id="selectall" disabled>Select all code</button></div>
+</div>
 </section>
 </div>
-<div class="notice"><strong>Compatibility note:</strong> Generated JavaScript appears directly in the editor. Review the selected API version and test the script in a development world before using it in a published behavior pack. ScriptForge does not execute Minecraft or guarantee that generated code is valid.</div>
-<footer class="footer" aria-label="Documentation and project disclaimer"><div><strong>Independent project:</strong> Bedrock ScriptForge is not affiliated with, endorsed by, sponsored by, or connected to Microsoft or Mojang Studios. It is not an official Minecraft Bedrock Edition tool or Microsoft Script API service. This website uses its own built-in JavaScript generation rules; generated scripts and user-edited code should be reviewed and tested before use.</div><div style="margin-top:9px">Documentation: <a href="https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/minecraft-server?view=minecraft-bedrock-stable" target="_blank" rel="noopener">Microsoft Learn — @minecraft/server (stable)</a>. Stable reference currently lists 2.12.0; legacy 1.x versions remain selectable. Beta and preview releases are excluded.</div></footer>
+<div class="notice"><strong>Important:</strong> ScriptForge currently uses a custom deterministic compiler and authored code-generation rules, not a trained general-purpose LLM. It supports the behaviors listed in the starter prompts and returns an explanation when it cannot recognize a request. Generated code is not executed or validated inside Minecraft. Review it, verify API compatibility, and test it in a development world before publishing.</div>
 </main>
+<footer class="footer"><div class="shell footergrid"><p><strong>Independent community project.</strong> Bedrock ScriptForge is not affiliated with, endorsed by, sponsored by, or connected to Microsoft or Mojang Studios. It is not an official Minecraft Bedrock Edition tool or Microsoft Script API service. Generated code is AI-assisted only in the broad product sense; its current compiler is rule-based and should be reviewed and tested by the user.</p><div class="links"><a href="https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/minecraft-server?view=minecraft-bedrock-stable" target="_blank" rel="noopener">Script API docs ↗</a><a href="https://github.com/JomVlmrs1/ScriptForge" target="_blank" rel="noopener">GitHub ↗</a></div></div></footer>
 <script>
-const $=id=>document.getElementById(id);let generated='';let lastApi='2.12.0';
-const API_BASE_URL = 'https://scriptforge-ai-api-production.up.railway.app';
-const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
-function cleanFilename(value){let name=(value||'main').trim().replace(/\\/g,'/').split('/').pop().replace(/[^a-zA-Z0-9._-]/g,'_').replace(/\.js$/i,'').replace(/\.+$/,'');return (name||'main')+'.js';}
-async function generate(){
- const idea=$('idea').value.trim(),version=$('api').value,button=$('generate');
- if(!idea){$('inputStatus').textContent='Enter a description before generating.';return;}\n if(idea.length>20000){$('inputStatus').textContent='Keep the description under 20,000 characters.';return;}
- if(!/^2\\.\\d+\\.\\d+$/.test(version)){$('inputStatus').textContent='Select a supported stable Script API 2.x version.';return;}
- button.disabled=true;button.textContent='Generating…';
- $('inputStatus').textContent='Connecting to the ScriptForge API…';
- $('outputStatus').textContent='Generating JavaScript with ScriptForge's native rules…';
- try{
-  let response, payload={}, lastNetworkError;
-  for(let attempt=0;attempt<3;attempt++){
-   try{
-    response=await fetch(API_BASE_URL+'/api/generate',{
-     method:'POST',mode:'cors',cache:'no-store',
-     headers:{'Content-Type':'application/json'},
-     body:JSON.stringify({description:idea,apiVersion:version}),
-     signal:AbortSignal.timeout(25000)
-    });
-    const raw=await response.text();
-    try{payload=raw?JSON.parse(raw):{};}catch{throw new Error('The ScriptForge server returned an unreadable response (HTTP '+response.status+').');}
-    if(response.ok)break;
-    if(![502,503,504].includes(response.status)||attempt===2)throw new Error(payload.error||'The ScriptForge API returned HTTP '+response.status+'.');
-    $('inputStatus').textContent='The API is temporarily restarting. Retrying ('+(attempt+2)+'/3)…';
-   }catch(networkError){
-    lastNetworkError=networkError;
-    if(networkError.name==='TimeoutError')throw new Error('The ScriptForge API timed out after 25 seconds. Check Railway service status and try again.');
-    if(networkError.message&&/HTTP \d+|unreadable response/.test(networkError.message))throw networkError;
-    if(attempt===2)throw new Error('Cannot reach the ScriptForge API after 3 attempts. Open '+API_BASE_URL+'/health to check whether the backend is online. Browser network/CORS errors can also block the request.');
-    $('inputStatus').textContent='Connection interrupted. Retrying ('+(attempt+2)+'/3)…';
-   }
-   await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
-  }
-  if(!response||!response.ok)throw lastNetworkError||new Error('The ScriptForge API did not return a successful response.');
-  if(typeof payload.code!=='string'||!payload.code.trim())throw new Error('The ScriptForge engine returned an empty script.');
-  generated=payload.code.trim();lastApi=version;$('output').value=generated;
-  $('download').disabled=$('copy').disabled=$('manifest').disabled=false;
-  $('codeLabel').textContent=cleanFilename($('filename').value)+' · @minecraft/server '+version;
-  $('inputStatus').textContent='ScriptForge generation complete. Your JavaScript is ready in the editor.';
-  $('outputStatus').textContent='Generated by ScriptForge's built-in compositional rule engine (not a trained LLM). Review and edit the code before downloading.';
- }catch(error){
-  $('inputStatus').textContent=error.message||'Generation failed. Please try again.';
-  $('outputStatus').textContent='No new script was generated. Your existing editor content was preserved.';
-  console.error('[ScriptForge] Generation request failed:',error);
- }finally{button.disabled=false;button.textContent='Generate JavaScript';}
+"use strict";
+const API_BASE_URL = "https://scriptforge-ai-api-production.up.railway.app";
+const $ = id => document.getElementById(id);
+let lastApiVersion = "2.12.0";
+let hasGenerated = false;
+const setMessage = (id, message, kind = "") => { const el = $(id); el.textContent = message; el.className = "message" + (kind ? " " + kind : ""); };
+function safeFilename(value) {
+  const base = String(value || "main").trim().replace(/\\/g, "/").split("/").pop()
+    .replace(/[^a-zA-Z0-9._-]/g, "_").replace(/\.js$/i, "").replace(/\.+$/, "");
+  return (base || "main") + ".js";
 }
-$('output').addEventListener('input',()=>{generated=$('output').value;$('download').disabled=$('copy').disabled=$('manifest').disabled=!generated.trim();$('outputStatus').textContent=generated.trim()?'Custom script ready to copy or download.':'Code editor is empty.';if(generated.trim())$('codeLabel').textContent=cleanFilename($('filename').value)+' · Custom JavaScript';});
-function save(name,data,type){const blob=new Blob([data],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-$('generate').onclick=generate;
-$('clear').onclick=()=>{$('idea').value='';generated='';$('output').value='';$('inputStatus').textContent='';$('outputStatus').textContent='';$('codeLabel').textContent='No script generated yet';$('download').disabled=$('copy').disabled=$('manifest').disabled=true;};
-document.querySelector('.chips').addEventListener('click',(event)=>{const button=event.target.closest('button[data-example]');if(!button)return;const idea=$('idea');idea.value=button.getAttribute('data-example')||'';$('inputStatus').textContent='Preset loaded into Script description. Edit it or generate the JavaScript.';document.querySelectorAll('.chips button[data-example]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));idea.focus();});
-$('filename').addEventListener('input',()=>{if(generated)$('codeLabel').textContent=cleanFilename($('filename').value)+' · @minecraft/server '+lastApi;});
-$('download').onclick=()=>{if(generated)save(cleanFilename($('filename').value),generated,'text/javascript');};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(generated);$('outputStatus').textContent='Code copied.';}catch(e){$('outputStatus').textContent='Clipboard unavailable. Select the code and copy it manually.';}};
-$('manifest').onclick=()=>{if(!generated)return;const m={format_version:2,header:{name:'ScriptForge Behavior Pack',description:'Generated with Bedrock ScriptForge',uuid:crypto.randomUUID(),version:[1,0,0],min_engine_version:[1,21,0]},modules:[{type:'data',uuid:crypto.randomUUID(),version:[1,0,0]},{type:'script',language:'javascript',entry:'scripts/'+cleanFilename($('filename').value),uuid:crypto.randomUUID(),version:[1,0,0],dependencies:[{module_name:'@minecraft/server',version:lastApi}]}]};save('manifest.json',JSON.stringify(m,null,2),'application/json');};
+function setFeatureList(features) {
+  const root = $("features");
+  root.replaceChildren();
+  if (!Array.isArray(features) || !features.length) {
+    const hint = document.createElement("span"); hint.className = "emptyhint"; hint.textContent = "No generated behaviors yet"; root.append(hint); return;
+  }
+  for (const feature of features) {
+    const tag = document.createElement("span"); tag.className = "feature";
+    tag.textContent = String(feature).replace(/-/g, " "); root.append(tag);
+  }
+}
+function setExportEnabled(enabled) {
+  for (const id of ["copy", "download", "manifest", "selectall"]) $(id).disabled = !enabled;
+}
+async function generate() {
+  const description = $("idea").value.trim();
+  const apiVersion = $("api").value;
+  if (!description) { setMessage("inputStatus", "Describe what your script should do first.", "error"); $("idea").focus(); return; }
+  if (description.length > 20000) { setMessage("inputStatus", "Please keep the description under 20,000 characters.", "error"); return; }
+  if (!/^2\.\d+\.\d+$/.test(apiVersion)) { setMessage("inputStatus", "Choose a supported stable Script API 2.x version.", "error"); return; }
+  const button = $("generate"); button.disabled = true; button.textContent = "Analyzing prompt…";
+  setMessage("inputStatus", "Analyzing your description and composing the script…");
+  $("outputStatus").textContent = "Compiler running";
+  try {
+    const response = await fetch(API_BASE_URL + "/api/generate", {
+      method: "POST", mode: "cors", cache: "no-store",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ description, apiVersion }),
+      signal: AbortSignal.timeout(35000)
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || "ScriptForge returned HTTP " + response.status + ".");
+    if (typeof payload.code !== "string" || !payload.code.trim()) throw new Error("The compiler returned an empty script.");
+    $("output").value = payload.code;
+    lastApiVersion = apiVersion;
+    hasGenerated = true;
+    setExportEnabled(true);
+    $("filetitle").textContent = safeFilename($("filename").value);
+    $("filemeta").textContent = "@minecraft/server " + apiVersion + " · " + (payload.engine || "ScriptForge");
+    $("outputStatus").textContent = payload.code.length.toLocaleString() + " characters";
+    setFeatureList(payload.features || []);
+    setMessage("inputStatus", "Script generated. Review the behavior tags and edit the source before export.", "success");
+    if (payload.notes && payload.notes.length) $("outputStatus").textContent += " · " + payload.notes.join(" ");
+  } catch (error) {
+    const reason = error.name === "TimeoutError" ? "The compiler request timed out. Check the API health endpoint and try again." : (error.message || "Generation failed.");
+    setMessage("inputStatus", reason, "error");
+    $("outputStatus").textContent = "Generation failed";
+  } finally {
+    button.disabled = false; button.textContent = "✦ Generate JavaScript";
+  }
+}
+function currentCode() { return $("output").value; }
+function downloadFile(name, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a"); link.href = url; link.download = name; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+$("generate").addEventListener("click", generate);
+$("idea").addEventListener("input", () => { $("charcount").textContent = $("idea").value.length.toLocaleString() + " / 20,000"; });
+$("examples").addEventListener("click", event => {
+  const button = event.target.closest("button[data-prompt]");
+  if (!button) return;
+  $("idea").value = button.dataset.prompt;
+  $("charcount").textContent = $("idea").value.length.toLocaleString() + " / 20,000";
+  $("examples").querySelectorAll("button").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+  setMessage("inputStatus", "Starter prompt loaded. Edit it to customize your behavior.");
+  $("idea").focus();
+});
+$("clear").addEventListener("click", () => {
+  $("idea").value = ""; $("output").value = ""; $("charcount").textContent = "0 / 20,000";
+  $("filetitle").textContent = safeFilename($("filename").value); $("filemeta").textContent = "Waiting for a prompt";
+  $("outputStatus").textContent = "No output"; setFeatureList([]); setExportEnabled(false); hasGenerated = false;
+  setMessage("inputStatus", "Workspace reset. Start with a new description.");
+});
+$("filename").addEventListener("input", () => { $("filetitle").textContent = safeFilename($("filename").value); });
+$("output").addEventListener("input", () => {
+  const enabled = Boolean(currentCode().trim()); setExportEnabled(enabled);
+  $("outputStatus").textContent = enabled ? "Edited source · ready to export" : "No output";
+});
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(currentCode()); $("outputStatus").textContent = "Source copied to clipboard."; }
+  catch { $("outputStatus").textContent = "Clipboard unavailable. Select the source and copy it manually."; }
+});
+$("download").addEventListener("click", () => {
+  if (currentCode().trim()) downloadFile(safeFilename($("filename").value), currentCode(), "text/javascript");
+});
+$("selectall").addEventListener("click", () => { $("output").focus(); $("output").select(); });
+$("manifest").addEventListener("click", () => {
+  if (!currentCode().trim()) return;
+  const pack = {
+    format_version: 2,
+    header: { name: "ScriptForge Behavior Pack", description: "Generated with Bedrock ScriptForge", uuid: crypto.randomUUID(), version: [1, 0, 0], min_engine_version: [1, 21, 0] },
+    modules: [
+      { type: "data", uuid: crypto.randomUUID(), version: [1, 0, 0] },
+      { type: "script", language: "javascript", entry: "scripts/" + safeFilename($("filename").value), uuid: crypto.randomUUID(), version: [1, 0, 0], dependencies: [{ module_name: "@minecraft/server", version: lastApiVersion }] }
+    ]
+  };
+  downloadFile("manifest.json", JSON.stringify(pack, null, 2), "application/json");
+});
 </script>
-</body></html>
+</body>
+</html>
