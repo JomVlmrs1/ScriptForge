@@ -140,6 +140,7 @@ const server = http.createServer(async (req, res) => {
       engine: result.engine || "scriptforge-compiler",
       features: result.features || [],
       descriptions: result.descriptions || [],
+      unsupported: result.unsupported || [],
       notes: result.notes || []
     }, origin);
   } catch (error) {
