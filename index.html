@@ -94,12 +94,30 @@ function makeCode(raw){
  }
  return null;
 }
-function generate(){
- const idea=$('idea').value.trim();if(!idea){$('inputStatus').textContent='Enter a description before generating.';return;}
- if($('api').value.startsWith('1.')){$('inputStatus').textContent='Legacy 1.x versions are listed for manifest compatibility, but the current ScriptForge code templates target the stable 2.x API. Select a 2.x version to generate a script safely.';return;}
- const code=makeCode(idea);if(!code){$('inputStatus').textContent='No matching built-in starter pattern was found. Try a supported behavior, or write/paste your own JavaScript in the editable code editor.';return;}
- generated=code;lastApi=$('api').value;$('output').value=code;$('codeLabel').textContent=cleanFilename($('filename').value)+' · @minecraft/server '+lastApi;
- $('inputStatus').textContent=(lastApi.startsWith('1.')?'Legacy 1.x dependency selected. Check compatibility with that historical API. ':'')+'JavaScript generated. Review it before adding it to your Behavior Pack.';$('outputStatus').textContent='Ready to copy or download.';$('download').disabled=$('copy').disabled=$('manifest').disabled=false;
+async function generate(){
+ const idea=$('idea').value.trim();
+ if(!idea){$('inputStatus').textContent='Enter a description before generating.';return;}
+ if($('api').value.startsWith('1.')){$('inputStatus').textContent='AI generation currently targets stable Script API 2.x. Select a 2.x version.';return;}
+ const button=$('generate');button.disabled=true;button.textContent='Generating…';$('inputStatus').textContent='Understanding your description and creating a Bedrock JavaScript script…';
+ try{
+  let code=null;
+  if(location.hostname.endsWith('hatchable.site')){
+   const response=await fetch('/api/generate-script',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({description:idea,apiVersion:$('api').value}),signal:AbortSignal.timeout(55000)});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||'AI generation service returned HTTP '+response.status+'.');
+   code=data.script;
+   if(typeof code!=='string'||!code.trim())throw new Error('The generator returned an empty script. Please reword your description and try again.');
+  }else{
+   code=makeCode(idea);
+   if(!code)throw new Error('This GitHub Pages copy has no connected AI backend. Open the Hatchable app to generate custom descriptions, or use a supported preset.');
+  }
+  generated=code.trim()+'\\n';lastApi=$('api').value;$('output').value=generated;$('codeLabel').textContent=cleanFilename($('filename').value)+' · @minecraft/server '+lastApi;
+  $('inputStatus').textContent='Script generated from your description. Review and test it in a development world.';$('outputStatus').textContent='Ready to copy or download.';$('download').disabled=$('copy').disabled=$('manifest').disabled=false;
+ }catch(error){
+  const fallback=makeCode(idea);
+  if(fallback){generated=fallback;$('output').value=fallback;lastApi=$('api').value;$('codeLabel').textContent=cleanFilename($('filename').value)+' · Built-in starter';$('inputStatus').textContent='AI service unavailable ('+error.message+'). A matching built-in starter was generated instead.';$('outputStatus').textContent='Starter ready to copy or download.';$('download').disabled=$('copy').disabled=$('manifest').disabled=false;}
+  else{$('inputStatus').textContent='Could not generate this description: '+error.message+' Try again, or use a supported preset.';}
+ }finally{button.disabled=false;button.textContent='Generate JavaScript ↗';}
 }
 $('output').addEventListener('input',()=>{generated=$('output').value;$('download').disabled=$('copy').disabled=$('manifest').disabled=!generated.trim();$('outputStatus').textContent=generated.trim()?'Custom script ready to copy or download.':'Code editor is empty.';if(generated.trim())$('codeLabel').textContent=cleanFilename($('filename').value)+' · Custom JavaScript';});
 function save(name,data,type){const blob=new Blob([data],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
