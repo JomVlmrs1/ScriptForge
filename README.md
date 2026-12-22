@@ -1,28 +1,40 @@
 # Bedrock ScriptForge
 
-A mobile-friendly Minecraft Bedrock Script API code generator. The GitHub Pages website is static; custom AI generation is handled by a GitHub Actions workflow stored in this repository.
+A mobile-friendly Minecraft Bedrock Script API code generator. GitHub Pages hosts the frontend, while a separate Railway service securely handles AI generation. Backend source code is maintained in this repository.
 
-## How AI generation works
+## Direct AI generation
+1. Open the GitHub Pages website.
+2. Enter a custom script description and select a stable `@minecraft/server` 2.x version.
+3. Press **Generate JavaScript with AI**.
+4. Generated JavaScript appears directly in the editable editor. Edit, copy, or download it as a `.js` file.
 
-1. Open the GitHub Pages website and describe the script.
-2. Select **Generate with GitHub AI**. The site opens a prefilled GitHub issue.
-3. Submit the issue. The repository's `.github/workflows/scriptforge-ai.yml` workflow calls the AI provider and posts JavaScript as an issue comment.
-4. Copy the generated JavaScript from the comment into the website editor to edit or download it.
+Normal generation does not require a GitHub issue form or GitHub sign-in.
 
-Repository owners, members, collaborators, and recognized contributors can trigger generation. The website does not call Hatchable and does not contain an API key.
+## Architecture
+- `index.html`: static GitHub Pages frontend.
+- `server.js`: Node.js API deployed as a separate Railway service.
+- `package.json`: backend runtime metadata and start command.
 
-## Required repository setup
+The frontend calls `/api/generate` on Railway. The backend calls the OpenAI API. The OpenAI key is never placed in frontend code, browser storage, or committed files.
 
-Add an Actions repository secret named `OPENAI_API_KEY`:
+## Railway configuration
+Deploy this repository as a separate Railway service named **scriptforge-ai-api**. It runs `npm start` from the repository root.
 
-**Repository → Settings → Secrets and variables → Actions → New repository secret**
+Set these Railway service variables:
+- `OPENAI_API_KEY`: your OpenAI API key (set privately in Railway; never commit it).
+- `ALLOWED_ORIGINS`: `https://jomvlmrs1.github.io`
+- Optional `OPENAI_MODEL`: defaults to `gpt-4o-mini`.
 
-Use an API key for an OpenAI account with API access. Never paste the key into `index.html`, issue text, or any committed file. If this secret is missing, the workflow posts setup instructions instead of attempting generation.
+After Railway generates a public domain, set that exact URL as `API_BASE_URL` in `index.html` (without a trailing slash), then commit the frontend update and let GitHub Pages publish it.
+
+Health check: `/health`. Generation endpoint: `POST /api/generate`.
+
+The API includes origin validation, input validation, request-size limits, and a basic per-IP rate limit. This is a lightweight public endpoint, not an authentication system; monitor usage and adjust rate limits if needed.
 
 ## Compatibility
-
-Generated scripts target the selected stable `@minecraft/server` 2.x dependency. AI-generated code can still require adjustment for a particular Bedrock version or behavior-pack setup. Review the API calls and test in a development world before publishing.
+AI-generated scripts target the selected stable `@minecraft/server` 2.x dependency. Generated code may still require adjustment for a particular Bedrock version or behavior-pack setup. Review API calls and test in a development world before publishing.
 
 Reference: https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/minecraft-server?view=minecraft-bedrock-stable
 
-Bedrock ScriptForge is an independent project and is not affiliated with, endorsed by, sponsored by, or connected to Microsoft or Mojang Studios.
+## Disclaimer
+Bedrock ScriptForge is an independent, AI-assisted project. It is not affiliated with, endorsed by, sponsored by, or connected to Microsoft or Mojang Studios. It is not an official Minecraft Bedrock Edition tool or Microsoft Script API service. Generated scripts should be reviewed and tested before use.
