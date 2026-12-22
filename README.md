@@ -8,7 +8,7 @@ ScriptForge is an independent, mobile-friendly prompt-to-JavaScript studio for M
 - The website submits a plain-language description to `POST /api/generate` and displays editable JavaScript.
 - No third-party AI provider, paid inference API, or provider key is required.
 
-## Current compiler
+## Current prompt compiler
 The ScriptForge compiler uses an authored domain-specific pipeline:
 1. Normalize the user's description.
 2. Split a request into separate behavior instructions.
@@ -19,10 +19,10 @@ The ScriptForge compiler uses an authored domain-specific pipeline:
 
 Supported behavior patterns currently include:
 - Player first spawn / join
-- Player leave and death
+- Player respawn, leave, and death
 - Chat messages
 - Block break, place, and interaction
-- Item use with inventory rewards
+- Item use with inventory rewards\n- Selected player status effects
 - Repeating timers
 - Player teleportation
 - Weather and world time
