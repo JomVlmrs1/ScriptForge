@@ -1,0 +1,3 @@
+[ai]
+required = true
+description = "Generate custom Minecraft Bedrock JavaScript scripts from natural-language descriptions."
