@@ -24,3 +24,11 @@ test("does not interpolate arbitrary user text as source", () => {
   const result = generate('When a player joins, say "Hello \\n world".', "2.12.0");
   assert.match(result.code, /sendMessage\(/);
 });
+
+test("combines multiple recognized behaviors in one request", () => {
+  const result = generate("When a player joins the world, welcome them. Every 15 seconds send a message.", "2.12.0");
+  assert.match(result.code, /playerSpawn/);
+  assert.match(result.code, /runInterval/);
+  assert.ok(result.features.includes("player-join"));
+  assert.ok(result.features.includes("repeating-timer"));
+});
