@@ -1,9 +1,28 @@
-Bedrock ScriptForge
+# Bedrock ScriptForge
 
-A mobile-friendly Minecraft Bedrock Script API starter generator. It creates editable JavaScript files with the .js extension and a matching manifest.json.
+A mobile-friendly Minecraft Bedrock Script API code generator. The GitHub Pages website is static; custom AI generation is handled by a GitHub Actions workflow stored in this repository.
 
-The built-in starter patterns use documented @minecraft/server APIs and stable module versions. The current Microsoft Learn stable reference lists @minecraft/server 2.12.0. Preview versions are not selected by default.
+## How AI generation works
+
+1. Open the GitHub Pages website and describe the script.
+2. Select **Generate with GitHub AI**. The site opens a prefilled GitHub issue.
+3. Submit the issue. The repository's `.github/workflows/scriptforge-ai.yml` workflow calls the AI provider and posts JavaScript as an issue comment.
+4. Copy the generated JavaScript from the comment into the website editor to edit or download it.
+
+Only repository owners, members, and collaborators can trigger generation. The website does not call Hatchable and does not contain an API key.
+
+## Required repository setup
+
+Add an Actions repository secret named `OPENAI_API_KEY`:
+
+**Repository → Settings → Secrets and variables → Actions → New repository secret**
+
+Use an API key for an OpenAI account with API access. Never paste the key into `index.html`, issue text, or any committed file. If this secret is missing, the workflow posts setup instructions instead of attempting generation.
+
+## Compatibility
+
+Generated scripts target the selected stable `@minecraft/server` 2.x dependency. AI-generated code can still require adjustment for a particular Bedrock version or behavior-pack setup. Review the API calls and test in a development world before publishing.
 
 Reference: https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/minecraft-server?view=minecraft-bedrock-stable
 
-Important: ScriptForge is a pattern-based starter generator, not an AI compiler or Minecraft runtime validator. Review generated scripts, align the manifest dependency with the selected API version, and test in a development world before publishing.
+Bedrock ScriptForge is an independent project and is not affiliated with, endorsed by, sponsored by, or connected to Microsoft or Mojang Studios.
