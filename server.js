@@ -91,8 +91,8 @@ const server = http.createServer(async (req, res) => {
       endpoint: "POST /api/generate",
       maxDescriptionCharacters: MAX_DESCRIPTION_CHARS,
       supportedFeatures: [
-        "player join", "player leave", "player death", "chat messages",
-        "block break", "block place", "block interaction", "item use and rewards",
+        "player join", "player respawn", "player leave", "player death", "chat messages",
+        "block break", "block place", "block interaction", "item use and rewards", "player status effects",
         "repeating timers", "player teleport", "weather", "world time",
         "scoreboard objectives", "entity damage", "entity spawn", "script events",
         "multiple combined behaviors"
@@ -125,8 +125,8 @@ const server = http.createServer(async (req, res) => {
         error: result.error,
         engine: "scriptforge-compiler",
         supportedFeatures: [
-          "player join/leave/death", "chat messages", "block break/place/interact",
-          "item use and rewards", "repeating timers", "teleport", "weather", "time",
+          "player join/respawn/leave/death", "chat messages", "block break/place/interact",
+          "item use and rewards", "player status effects", "repeating timers", "teleport", "weather", "time",
           "scoreboard", "entity damage/spawn", "script events"
         ]
       }, origin);
